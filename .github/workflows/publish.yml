@@ -25,4 +25,5 @@ jobs:
       - run: npm install -g npm@11
       - run: npm ci
       - run: npm test
-      - run: npm publish
+      # verbose: shows why the OIDC token exchange failed when trusted publishing is refused
+      - run: npm publish --loglevel verbose
