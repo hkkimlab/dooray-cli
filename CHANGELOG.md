@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (2026-12-07)
+
+### messenger 파일
+- `messenger upload <대화방> <파일>`: 대화방에 파일을 보냅니다(파일 메시지). `fileId`와 `logId`를 돌려줍니다.
+- `messenger download <대화방> <fileId> [-O 경로]`: 파일 메시지의 파일을 내려받습니다. `-O`가 없으면 원래 파일 이름으로 현재 폴더에 저장합니다.
+- `messenger logs`의 표·CSV 출력 맨 끝에 `FILE` 열(파일 메시지의 `fileId`)이 추가됐습니다. CSV를 열 위치로 읽는 스크립트는 확인하세요.
+- 두 명령 모두 공개 문서에 없는 API를 씁니다.
+
 ## 0.3.0 (2026-10-20)
 
 ### messenger logs

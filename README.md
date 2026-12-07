@@ -212,6 +212,8 @@ hooks:                                 # messenger send --hook <이름>
 | `messenger logs <대화방> --since --until [-n]` | 보낸 시각 범위 (KST, 양 끝 포함, CLI가 거름) |
 | `messenger logs <대화방> --count-only [--all \| --since --until]` | 개수만: 단독은 최신 seq(상한), 범위·`--all`은 정확한 개수와 type별 개수 |
 | `messenger send [텍스트] --to\|--channel\|--hook [--stdin]` | 보내기 (1:1·대화방·웹훅) |
+| `messenger upload <대화방> <파일>` | 파일 보내기 (비공개 API) |
+| `messenger download <대화방> <fileId> [-O 경로]` | 받은/보낸 파일 내려받기 (`fileId`는 `messenger logs`의 FILE 열, 비공개 API) |
 | `messenger thread` · `reply` · `edit` · `delete` | 스레드·답장·고치기·지우기 |
 | `messenger channel create\|join\|leave` | 대화방 만들기·참여·나가기 |
 | `mail login` / `mail logout` | 메일 계정 저장·삭제 |

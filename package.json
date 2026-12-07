@@ -1,6 +1,6 @@
 {
   "name": "@hkkimlab/dooray-cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Dooray CLI (gov-dooray first): drive sync, project/post, wiki, calendar, reservation, messenger, mail",
   "type": "module",
   "bin": {

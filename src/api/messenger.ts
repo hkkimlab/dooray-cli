@@ -1,3 +1,5 @@
+import { openAsBlob } from "node:fs";
+import { basename } from "node:path";
 import { HOUR, type Cache } from "../core/cache.js";
 import type { Client } from "../core/client.js";
 import { apiError, DoorayError, EXIT_API, errorMessage } from "../core/errors.js";
@@ -20,6 +22,8 @@ export interface MessageLog {
   sentAt?: string;
   text?: string;
   sender?: { member?: { organizationMemberId: string; name?: string } };
+  /** present on FILE messages */
+  file?: { id: string; fileName?: string; fileSize?: number; mimeType?: string };
 }
 
 const M = "/messenger/v1/channels";
@@ -105,6 +109,31 @@ export const reply = (c: Client, ch: string, log: string, text: string): Promise
   c.call("POST", `${M}/${ch}/logs/${log}/reply`, { body: { text } });
 export const editLog = (c: Client, ch: string, log: string, text: string): Promise<null> => c.call("PUT", `${M}/${ch}/logs/${log}`, { body: { text } });
 export const deleteLog = (c: Client, ch: string, log: string): Promise<null> => c.call("DELETE", `${M}/${ch}/logs/${log}`);
+
+/**
+ * Undocumented (live-verified 2026-12-07): the multipart part must be named `attach`; posts a FILE
+ * message. Like drive, the API host answers 307 to the file host's /uploads/… path.
+ */
+export async function uploadFile(c: Client, ch: string, localPath: string): Promise<{ id: string; log: { id: string } }> {
+  const form = new FormData();
+  form.append("attach", await openAsBlob(localPath), basename(localPath));
+  return c.upload(`${M}/${ch}/files`, form);
+}
+
+/** Undocumented; `fileId` is a FILE message's `file.id`. Files of ordinary channels expire (`file.expireAt`). */
+export const downloadFile = (c: Client, ch: string, fileId: string): Promise<Response> =>
+  c.download(`${M}/${ch}/files/${fileId}`, { query: { media: "raw" } });
+
+/**
+ * File name from `Content-Disposition: attachment;fileName="…";`. The server sends raw UTF-8 bytes,
+ * which fetch exposes as latin1, so they are re-decoded here.
+ */
+export function dispositionName(res: Response): string | undefined {
+  const raw = /filename="?([^";]+)/i.exec(res.headers.get("content-disposition") ?? "")?.[1];
+  if (raw === undefined) return undefined;
+  const utf8 = Buffer.from(raw, "latin1").toString("utf8");
+  return utf8.includes("\uFFFD") ? raw : utf8;
+}
 
 /** Channel id or title (only channels with a title can be matched by name). */
 export async function resolveChannel(c: Client, cache: Cache, ref: string): Promise<string> {

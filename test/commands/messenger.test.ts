@@ -1,6 +1,7 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { dispositionName } from "../../src/api/messenger.js";
 import { fakeFetch, GOV_CONFIG, logsPage, msgs, ok, runCli, tempHome, type Route } from "../helpers.js";
 
 const CH = "3000000000000001101";
@@ -257,6 +258,50 @@ describe("messenger logs paging, range and --count-only", () => {
   it("table and csv output carry a SEQ column", async () => {
     const f = fakeFetch([{ path: LOGS, body: logsPage(msgs(2, 1), false) }]);
     const r = await runCli(["messenger", "logs", CH, "-n", "2", "-o", "csv"], { home: home(), fetch: f });
-    expect(r.out.split("\n").slice(0, 2)).toEqual(["ID,SEQ,SENT,SENDER,TEXT", `L1,1,${msgs(1, 1)[0]!.sentAt},NORMAL,`]);
+    expect(r.out.split("\n").slice(0, 2)).toEqual(["ID,SEQ,SENT,SENDER,TEXT,FILE", `L1,1,${msgs(1, 1)[0]!.sentAt},NORMAL,,`]);
+  });
+});
+
+describe("messenger files", () => {
+  const FILE_ID = "3000000000000001106";
+  const FILES = `${M}/${CH}/files`;
+
+  it("logs show the file id of a file message", async () => {
+    const log = { ...msgs(1, 1, "FILE")[0]!, text: "a.pdf", file: { id: FILE_ID, fileName: "a.pdf" } };
+    const f = fakeFetch([{ path: `${M}/${CH}/logs`, body: logsPage([log], false) }]);
+    const r = await runCli(["messenger", "logs", CH, "-o", "csv"], { home: home(), fetch: f });
+    expect(r.out.split("\n")[1]).toMatch(new RegExp(`,a\\.pdf,${FILE_ID}$`));
+  });
+
+  it("upload posts the file as the `attach` part and follows the 307", async () => {
+    const src = join(tempHome(), "보고서.txt");
+    writeFileSync(src, "U");
+    const f = fakeFetch([
+      { method: "POST", path: FILES, status: 307, raw: "", headers: { location: `https://file-api.gov-dooray.com/uploads${FILES}` } },
+      { method: "POST", path: `/uploads${FILES}`, body: ok({ id: FILE_ID, log: { id: LOG } }) },
+    ]);
+    const r = await runCli(["messenger", "upload", CH, src, "-o", "json"], { home: home(), fetch: f });
+    expect(JSON.parse(r.out)).toEqual({ fileId: FILE_ID, logId: LOG });
+    const part = (f.calls[1]!.body as FormData).get("attach") as File;
+    expect(part.name).toBe("보고서.txt");
+    expect(await part.text()).toBe("U");
+  });
+
+  it("dispositionName re-decodes UTF-8 names that fetch exposes as latin1", () => {
+    const res = (v: string) => new Response("", { headers: { "content-disposition": v } });
+    expect(dispositionName(res(`attachment;fileName="${Buffer.from("한글 (1).txt").toString("latin1")}";`))).toBe("한글 (1).txt");
+    expect(dispositionName(res('attachment;fileName="a.txt";'))).toBe("a.txt");
+    expect(dispositionName(new Response(""))).toBeUndefined();
+  });
+
+  it("download names the file from Content-Disposition; -O overrides; unsafe names are refused", async () => {
+    const dl = (name: string): Route => ({ path: FILES + "/" + FILE_ID, raw: "D", headers: { "content-disposition": `attachment;fileName="${name}";` } });
+    const h = home();
+    const out = join(h, "out.bin");
+    const f = fakeFetch([dl("a.txt"), dl("../bad")]);
+    expect((await runCli(["messenger", "download", CH, FILE_ID, "-O", out], { home: h, fetch: f })).code).toBe(0);
+    expect(readFileSync(out, "utf8")).toBe("D");
+    expect(f.calls[0]!.url.searchParams.get("media")).toBe("raw");
+    expect((await runCli(["messenger", "download", CH, FILE_ID], { home: h, fetch: f })).err).toContain("unsafe file name");
   });
 });

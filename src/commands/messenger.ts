@@ -3,10 +3,12 @@ import * as ms from "../api/messenger.js";
 import type { Channel, MessageLog } from "../api/messenger.js";
 import type { App, Ctx } from "../core/app.js";
 import { usageError } from "../core/errors.js";
+import { saveResponse } from "../core/files.js";
 import { cell, type Table } from "../core/output.js";
 import { memberNames, resolveMember } from "../core/resolve.js";
 import { readText } from "../core/text.js";
 import { endOfDay, isDateOnly, toKst } from "../core/time.js";
+import { safeName } from "../drive/mirror.js";
 import { collect, confirmed, oneOf } from "./common.js";
 
 const TYPES = ["direct", "private", "me", "bot"];
@@ -181,9 +183,30 @@ export function registerMessenger(program: Command, ctx: Ctx): void {
         l.sender?.member ? { ...l, sender: { member: { ...l.sender.member, name: names.get(l.sender.member.organizationMemberId) } } } : l,
       );
       app.printer.emit(named, {
-        columns: ["ID", "SEQ", "SENT", "SENDER", "TEXT"],
-        rows: named.map((l) => [l.id, cell(l.seq), cell(l.sentAt), cell(l.sender?.member?.name ?? l.type), (l.text ?? "").replace(/\s+/g, " ")]),
+        columns: ["ID", "SEQ", "SENT", "SENDER", "TEXT", "FILE"],
+        rows: named.map((l) => [l.id, cell(l.seq), cell(l.sentAt), cell(l.sender?.member?.name ?? l.type), (l.text ?? "").replace(/\s+/g, " "), cell(l.file?.id)]),
       });
+    });
+
+  cmd
+    .command("upload <channel> <localPath>")
+    .description("send a local file to a channel as a file message (undocumented API)")
+    .action(async (ref: string, localPath: string) => {
+      const app = await ctx.app();
+      const r = await ms.uploadFile(app.client, await channelId(app, ref), localPath);
+      app.printer.emit({ fileId: r.id, logId: r.log.id }, { columns: ["FILE_ID", "LOG_ID"], rows: [[r.id, r.log.id]] });
+    });
+
+  cmd
+    .command("download <channel> <fileId>")
+    .description("download a file message's file; <fileId> is the FILE column of `messenger logs` (undocumented API)")
+    .option("-O, --output <path>", "destination (default: the file's name in the current directory)")
+    .action(async (ref: string, fileId: string, o: { output?: string }) => {
+      const app = await ctx.app();
+      const res = await ms.downloadFile(app.client, await channelId(app, ref), fileId);
+      const dest = o.output ?? safeName(ms.dispositionName(res) ?? fileId);
+      await saveResponse(res, dest);
+      app.printer.emit({ fileId, path: dest }, { columns: ["FILE_ID", "PATH"], rows: [[fileId, dest]] });
     });
 
   cmd
