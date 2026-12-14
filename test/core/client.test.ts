@@ -283,3 +283,28 @@ describe("files", () => {
     expect((await err(c.download("/loop"))).message).toBe("too many redirects");
   });
 });
+
+describe("Client.call signal", () => {
+  const noBucket = { acquire: async () => {}, sync: () => {}, drain: () => {} };
+
+  it("an aborted signal sends nothing; an abort during a retry wait stops retrying", async () => {
+    let sent = 0;
+    const f = async () => {
+      sent++;
+      return new Response("", { status: 503 });
+    };
+    const done = new AbortController();
+    done.abort(new Error("stop"));
+    const client = new Client({ token: "t", baseUrl: "https://api", fileUrl: "https://file", fetch: f as typeof fetch, bucket: noBucket });
+    await expect(client.call("GET", "/x", { signal: done.signal })).rejects.toThrow("stop");
+    expect(sent).toBe(0);
+
+    const later = new AbortController();
+    const slow = new Client({
+      token: "t", baseUrl: "https://api", fileUrl: "https://file", fetch: f as typeof fetch, bucket: noBucket,
+      sleep: async () => later.abort(new Error("budget")),
+    });
+    await expect(slow.call("GET", "/x", { signal: later.signal })).rejects.toThrow("budget");
+    expect(sent).toBe(1);
+  });
+});

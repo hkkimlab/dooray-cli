@@ -5,7 +5,7 @@ import type { App, Ctx } from "../core/app.js";
 import { usageError } from "../core/errors.js";
 import { saveResponse } from "../core/files.js";
 import { cell, type Table } from "../core/output.js";
-import { memberNames, resolveMember } from "../core/resolve.js";
+import { lookupMemberNames, resolveMember } from "../core/resolve.js";
 import { readText } from "../core/text.js";
 import { endOfDay, isDateOnly, toKst } from "../core/time.js";
 import { safeName } from "../drive/mirror.js";
@@ -15,9 +15,63 @@ const TYPES = ["direct", "private", "me", "bot"];
 const DEFAULT_LOGS = 20;
 const DEFAULT_BOT_NAME = "dooray-cli";
 
-const channelTable = (cs: Channel[]): Table => ({
+interface Participant {
+  organizationMemberId: string;
+  /** "" when the lookup failed or the name budget ran out before it */
+  name: string;
+}
+
+/** A channel as printed: the API fields plus participant names and my id. */
+type NamedChannel = Channel & { participants: Participant[]; meId?: string };
+
+const memberIdsOf = (c: Channel): string[] => (c.users?.participants ?? []).flatMap((p) => (p.member?.organizationMemberId ? [p.member.organizationMemberId] : []));
+
+/** No title (null, empty or blank): the channel is shown by its participants' names. */
+const untitled = (c: Channel): boolean => !c.title?.trim();
+
+/** Seconds spent looking up names that are not cached yet. */
+const DEFAULT_NAME_BUDGET_SEC = 30;
+
+/**
+ * Adds participant names and my id to each channel. Names are looked up once per id (cached for a
+ * day) within the time budget: untitled channels' people first (their names are the title), then
+ * titled ones'. Dooray answers about 5 requests a second, so a big room can take longer than the
+ * budget; when it runs out, lookups still running are given up, whoever is left gets "" and the
+ * names found so far stay cached for the next run.
+ */
+async function withParticipants(app: App, cs: Channel[], budgetSec: number): Promise<NamedChannel[]> {
+  const ordered = [...cs.filter(untitled), ...cs.filter((c) => !untitled(c))].flatMap(memberIdsOf);
+  const now = app.io.now ?? Date.now;
+  const names = await lookupMemberNames(app.client, ordered, app.cache, { deadline: now() + budgetSec * 1000, now });
+  const missing = [...names.values()].filter((n) => n === undefined).length;
+  if (missing > 0) app.printer.info(`names: ${missing} members have no name (lookup failed or --name-budget ${budgetSec}s ran out; found names are cached)`);
+  return cs.map((c) => ({
+    ...c,
+    participants: memberIdsOf(c).map((id) => ({ organizationMemberId: id, name: names.get(id) ?? "" })),
+    meId: c.me?.member?.organizationMemberId,
+  }));
+}
+
+/** --name-budget: whole seconds, 0 or more. */
+function nameBudget(v: string | undefined): number {
+  if (v === undefined) return DEFAULT_NAME_BUDGET_SEC;
+  const n = Number(v);
+  if (!/^\d+$/.test(v) || !Number.isInteger(n)) throw usageError("--name-budget must be a whole number of seconds, 0 or more");
+  return n;
+}
+
+/** The title, or for an untitled channel the other participants' names (everyone's when my id is unknown). */
+const shownTitle = (c: NamedChannel): string =>
+  untitled(c)
+    ? c.participants
+        .filter((p) => p.organizationMemberId !== c.meId && p.name)
+        .map((p) => p.name)
+        .join(", ")
+    : c.title!;
+
+const channelTable = (cs: NamedChannel[]): Table => ({
   columns: ["ID", "TITLE", "TYPE", "STATUS", "UPDATED"],
-  rows: cs.map((c) => [c.id, cell(c.title), cell(c.type), cell(c.status), cell(c.updatedAt)]),
+  rows: cs.map((c) => [c.id, shownTitle(c), cell(c.type), cell(c.status), cell(c.updatedAt)]),
 });
 
 /** [text] argument, or stdin with --stdin; empty is an error. */
@@ -107,16 +161,18 @@ export function registerMessenger(program: Command, ctx: Ctx): void {
     .option("--type <type>", TYPES.join("|"))
     .option("--search <text>", "title contains")
     .option("--all", "include archived and hidden channels")
-    .action(async (o: { type?: string; search?: string; all?: boolean }) => {
+    .option("--name-budget <seconds>", `seconds to spend looking up participant names not cached yet; 0 = cached only (default ${DEFAULT_NAME_BUDGET_SEC})`)
+    .action(async (o: { type?: string; search?: string; all?: boolean; nameBudget?: string }) => {
       oneOf("--type", TYPES, o.type);
+      const budget = nameBudget(o.nameBudget);
       const app = await ctx.app();
       const shown = (await ms.listChannels(app.client))
         .filter((c) => o.all || (c.status === "normal" && c.displayed !== false))
         .filter((c) => !o.type || c.type === o.type)
         .filter((c) => !o.search || (c.title ?? "").toLowerCase().includes(o.search.toLowerCase()))
         .sort((a, b) => Date.parse(b.updatedAt ?? "") - Date.parse(a.updatedAt ?? ""));
-      const limited = app.limit > 0 ? shown.slice(0, app.limit) : shown;
-      app.printer.emit(limited, channelTable(limited));
+      const named = await withParticipants(app, app.limit > 0 ? shown.slice(0, app.limit) : shown, budget);
+      app.printer.emit(named, channelTable(named));
     });
 
   ch.command("create")
@@ -178,13 +234,16 @@ export function registerMessenger(program: Command, ctx: Ctx): void {
         onPage: (pages, fetched, oldest) => pages > 1 && app.printer.info(`logs: ${fetched} messages, oldest ${cell(oldest)}`),
       });
       if (o.countOnly) return emitCounts(app, id, latestSeq, logs);
-      const names = await memberNames(app.client, logs.flatMap((l) => (l.sender?.member ? [l.sender.member.organizationMemberId] : [])));
+      const unnamed = logs.flatMap((l) => (l.sender?.member && !l.sender.member.name ? [l.sender.member.organizationMemberId] : []));
+      const names = await lookupMemberNames(app.client, unnamed, app.cache);
       const named: MessageLog[] = logs.map((l) =>
-        l.sender?.member ? { ...l, sender: { member: { ...l.sender.member, name: names.get(l.sender.member.organizationMemberId) } } } : l,
+        l.sender?.member && !l.sender.member.name
+          ? { ...l, sender: { member: { ...l.sender.member, name: names.get(l.sender.member.organizationMemberId) ?? "" } } }
+          : l,
       );
       app.printer.emit(named, {
         columns: ["ID", "SEQ", "SENT", "SENDER", "TEXT", "FILE"],
-        rows: named.map((l) => [l.id, cell(l.seq), cell(l.sentAt), cell(l.sender?.member?.name ?? l.type), (l.text ?? "").replace(/\s+/g, " "), cell(l.file?.id)]),
+        rows: named.map((l) => [l.id, cell(l.seq), cell(l.sentAt), cell(l.sender?.member?.name || l.sender?.member?.organizationMemberId || l.type), (l.text ?? "").replace(/\s+/g, " "), cell(l.file?.id)]),
       });
     });
 

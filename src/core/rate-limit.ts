@@ -28,7 +28,18 @@ const DEFAULT_BURST_CAPACITY = 20;
 const DEFAULT_REPLENISH_RATE = 5;
 const MIN_WAIT_MS = 10;
 
-export const realSleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+/** Waits ms; ends early (without throwing) when `signal` aborts, clearing the timer. */
+export const realSleep = (ms: number, signal?: AbortSignal): Promise<void> =>
+  new Promise((r) => {
+    if (signal?.aborted) return r();
+    const done = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", done);
+      r();
+    };
+    const timer = setTimeout(done, ms);
+    signal?.addEventListener("abort", done, { once: true });
+  });
 
 export function parseRateLimitHeaders(headers: Headers): RateLimitSnapshot {
   const read = (name: string): number | undefined => {

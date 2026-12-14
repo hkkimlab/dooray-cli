@@ -13,6 +13,8 @@ export interface Io extends PromptIo {
   env: Record<string, string | undefined>;
   fetch: typeof fetch;
   sleep?: (ms: number) => Promise<void>;
+  /** clock for time budgets; tests inject a fake (default: Date.now) */
+  now?: () => number;
   /** IMAP/SMTP access; tests inject a fake. */
   mail?: MailBackend;
   /** Organization SSO browser flow; tests inject a fake. */

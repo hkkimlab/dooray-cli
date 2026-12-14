@@ -114,6 +114,155 @@ describe("messenger channels", () => {
   });
 });
 
+describe("messenger channel list participant names", () => {
+  const PARK = "3000000000000001111";
+  const KIM = "3000000000000001112";
+  const GONE = "3000000000000001113";
+  const GROUP = "3000000000000001121";
+  const NAMED = "3000000000000001122";
+  const people = (...ids: string[]) => ({ participants: ids.map((id) => ({ type: "member", member: { organizationMemberId: id } })) });
+  const meOf = { member: { organizationMemberId: ME }, role: "member" };
+  const list: Route = {
+    path: M,
+    method: "GET",
+    body: ok(
+      [
+        { id: DM, title: null, type: "direct", status: "normal", updatedAt: "2026-10-20T00:00:00+09:00", users: people(ME, PARK), me: meOf },
+        { id: GROUP, title: "", type: "private", status: "normal", updatedAt: "2026-10-19T00:00:00+09:00", users: people(PARK, ME, KIM, GONE), me: meOf },
+        { id: NAMED, title: "개발방", type: "private", status: "normal", updatedAt: "2026-10-18T00:00:00+09:00", users: people(ME, KIM), me: meOf },
+      ],
+      3,
+    ),
+    repeat: true,
+  };
+  const member = (id: string, name: string): Route => ({ path: `/common/v1/members/${id}`, body: ok({ id, name }) });
+  const gone: Route = { path: `/common/v1/members/${GONE}`, status: 404, body: { header: { resultCode: -1, resultMessage: "no", isSuccessful: false } }, repeat: true };
+  const named = () => [list, member(ME, "나사용"), member(PARK, "박진숙"), member(KIM, "김낙균"), gone];
+
+  it("json adds participants (me included, API order) and meId; untitled names fall back to empty, never the id", async () => {
+    const r = await runCli(["messenger", "channel", "list", "-o", "json"], { home: home(), fetch: fakeFetch(named()) });
+    const data = JSON.parse(r.out);
+    expect(data[0]).toMatchObject({ id: DM, title: null, meId: ME, users: people(ME, PARK), participants: [{ organizationMemberId: ME, name: "나사용" }, { organizationMemberId: PARK, name: "박진숙" }] });
+    expect(data[1].participants).toEqual([
+      { organizationMemberId: PARK, name: "박진숙" },
+      { organizationMemberId: ME, name: "나사용" },
+      { organizationMemberId: KIM, name: "김낙균" },
+      { organizationMemberId: GONE, name: "" },
+    ]);
+    // titled channels get names too (after the untitled ones)
+    expect(data[2]).toMatchObject({ title: "개발방", participants: [{ organizationMemberId: ME, name: "나사용" }, { organizationMemberId: KIM, name: "김낙균" }] });
+  });
+
+  describe("name budget", () => {
+    const T = Array.from({ length: 9 }, (_, i) => String(3000000000000001130n + BigInt(i)));
+    // the titled room is newest, so it comes first in the list; the untitled one is still named first
+    const rooms: Route = {
+      path: M,
+      method: "GET",
+      body: ok(
+        [
+          { id: NAMED, title: "전체방", type: "private", status: "normal", updatedAt: "2026-10-20T00:00:00+09:00", users: people(ME, ...T), me: meOf },
+          { id: GROUP, title: null, type: "private", status: "normal", updatedAt: "2026-10-19T00:00:00+09:00", users: people(ME, PARK, KIM), me: meOf },
+        ],
+        2,
+      ),
+      repeat: true,
+    };
+    const everyone = () => [rooms, member(ME, "나사용"), member(PARK, "박진숙"), member(KIM, "김낙균"), ...T.map((id, i) => member(id, `사람${i}`))];
+    /** each member lookup moves the clock 2 seconds */
+    const ticking = (routes: Route[]) => {
+      const clock = { t: 0 };
+      const f = fakeFetch(routes);
+      const fn = Object.assign(
+        async (input: string | URL | Request, init?: RequestInit) => {
+          if (String(input).includes("/common/")) clock.t += 2000;
+          return f(input, init);
+        },
+        { calls: f.calls },
+      );
+      return { fetch: fn as typeof fetch, calls: f.calls, now: () => clock.t };
+    };
+    const asked = (calls: { url: URL }[]) => calls.map((c) => c.url.pathname).filter((p) => p.startsWith("/common/"));
+
+    it("stops asking when the budget runs out: untitled rooms first, the rest stay nameless", async () => {
+      const t = ticking(everyone());
+      const r = await runCli(["messenger", "channel", "list", "-o", "json", "--name-budget", "1"], { home: home(), fetch: t.fetch, now: t.now });
+      expect(r.code).toBe(0);
+      const data = JSON.parse(r.out);
+      // the 8 lookups that start together: me, the two untitled people, then the first 5 of the titled room
+      expect(asked(t.calls).sort()).toEqual([ME, PARK, KIM, ...T.slice(0, 5)].map((id) => `/common/v1/members/${id}`).sort());
+      expect(data[1].participants.map((p: { name: string }) => p.name)).toEqual(["나사용", "박진숙", "김낙균"]);
+      expect(data[0].participants.map((p: { name: string }) => p.name)).toEqual(["나사용", "사람0", "사람1", "사람2", "사람3", "사람4", "", "", "", ""]);
+      expect(r.err).toContain("names: 4 members have no name");
+    });
+
+    it("cached names always come back, and --name-budget 0 asks nothing new", async () => {
+      const h = home();
+      await runCli(["messenger", "channel", "list", "--name-budget", "1"], { ...(() => { const t = ticking(everyone()); return { fetch: t.fetch, now: t.now }; })(), home: h });
+      const f = fakeFetch([rooms]);
+      const r = await runCli(["messenger", "channel", "list", "-o", "json", "--name-budget", "0"], { home: h, fetch: f });
+      expect(r.code).toBe(0);
+      expect(asked(f.calls)).toEqual([]);
+      const data = JSON.parse(r.out);
+      expect(data[1].participants.map((p: { name: string }) => p.name)).toEqual(["나사용", "박진숙", "김낙균"]);
+      // what the last run found within its budget is here; the rest is still empty
+      expect(data[0].participants.map((p: { name: string }) => p.name)).toEqual(["나사용", "사람0", "사람1", "사람2", "사람3", "사람4", "", "", "", ""]);
+    });
+
+    it("--name-budget 0 without a cache leaves every name empty", async () => {
+      const f = fakeFetch([rooms]);
+      const r = await runCli(["messenger", "channel", "list", "-o", "json", "--name-budget", "0"], { home: home(), fetch: f });
+      expect(asked(f.calls)).toEqual([]);
+      expect(JSON.parse(r.out)[1].participants.every((p: { name: string }) => p.name === "")).toBe(true);
+    });
+
+    it("--name-budget must be a whole number of seconds, 0 or more", async () => {
+      for (const bad of ["-1", "1.5", "x"]) {
+        const r = await runCli(["messenger", "channel", "list", "--name-budget", bad], { home: home(), fetch: fakeFetch([rooms]) });
+        expect(r.code).not.toBe(0);
+        expect(r.err).toMatch(/--name-budget/);
+      }
+    });
+  });
+
+  it("a blank title counts as no title; without meId every participant is shown", async () => {
+    const odd: Route = {
+      path: M,
+      method: "GET",
+      body: ok(
+        [
+          { id: DM, title: "  ", type: "direct", status: "normal", updatedAt: "2026-10-20T00:00:00+09:00", users: people(ME, PARK), me: meOf },
+          { id: GROUP, title: null, type: "private", status: "normal", updatedAt: "2026-10-19T00:00:00+09:00", users: people(ME, PARK, KIM) },
+        ],
+        2,
+      ),
+      repeat: true,
+    };
+    const r = await runCli(["messenger", "channel", "list"], { home: home(), fetch: fakeFetch([odd, member(ME, "나사용"), member(PARK, "박진숙"), member(KIM, "김낙균")]) });
+    expect(r.out).toMatch(new RegExp(`${DM}\\s+박진숙\\s+direct`));
+    expect(r.out).toMatch(new RegExp(`${GROUP}\\s+나사용, 박진숙, 김낙균\\s+private`));
+  });
+
+  it("the table shows the other participants' names when a channel has no title", async () => {
+    const r = await runCli(["messenger", "channel", "list"], { home: home(), fetch: fakeFetch(named()) });
+    expect(r.out).toMatch(new RegExp(`${DM}\\s+박진숙\\s+direct`));
+    expect(r.out).toMatch(new RegExp(`${GROUP}\\s+박진숙, 김낙균\\s+private`));
+    expect(r.out).toMatch(new RegExp(`${NAMED}\\s+개발방\\s+private`));
+    expect(r.out).not.toContain("나사용");
+    expect(r.out).not.toContain(GONE + ",");
+  });
+
+  it("names come from the cache on the next run", async () => {
+    const h = home();
+    await runCli(["messenger", "channel", "list"], { home: h, fetch: fakeFetch(named()) });
+    const f = fakeFetch([list, gone]);
+    const r = await runCli(["messenger", "channel", "list"], { home: h, fetch: f });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("박진숙, 김낙균");
+    expect(f.calls.map((c) => c.url.pathname).filter((p) => p.startsWith("/common/"))).toEqual([`/common/v1/members/${GONE}`]);
+  });
+});
+
 describe("messenger logs/thread/reply/edit/delete", () => {
   it("logs prints oldest-first with sender names", async () => {
     const f = fakeFetch([
@@ -133,6 +282,28 @@ describe("messenger logs/thread/reply/edit/delete", () => {
     expect(r.out).toMatch(/1\s+2026-10-19T10:00:00\+09:00\s+나사용\s+첫번째[\s\S]*2\s+2026-10-19T11:00:00\+09:00\s+홍길동\s+두번째/);
   });
 
+
+  it("logs keep names the API sent, fill missing ones, and leave unknown senders nameless", async () => {
+    const GONE = "3000000000000001113";
+    const f = fakeFetch([
+      {
+        path: `${M}/${CH}/logs`,
+        body: logsPage(
+          [
+            { id: "3", type: "NORMAL", sentAt: "2026-10-19T12:00:00+09:00", sender: { member: { organizationMemberId: GONE } }, text: "c" },
+            { id: "2", type: "NORMAL", sentAt: "2026-10-19T11:00:00+09:00", sender: { member: { organizationMemberId: OTHER } }, text: "b" },
+            { id: "1", type: "NORMAL", sentAt: "2026-10-19T10:00:00+09:00", sender: { member: { organizationMemberId: ME, name: "보낸이름" } }, text: "a" },
+          ],
+          false,
+        ),
+      },
+      { path: `/common/v1/members/${OTHER}`, body: ok({ id: OTHER, name: "홍길동" }) },
+      { path: `/common/v1/members/${GONE}`, status: 404, body: { header: { resultCode: -1, resultMessage: "no", isSuccessful: false } } },
+    ]);
+    const r = await runCli(["messenger", "logs", CH, "-o", "json"], { home: home(), fetch: f });
+    expect(JSON.parse(r.out).map((l: { sender: { member: { name: string } } }) => l.sender.member.name)).toEqual(["보낸이름", "홍길동", ""]);
+    expect(f.calls.some((c) => c.url.pathname === `/common/v1/members/${ME}`)).toBe(false);
+  });
 
   it("thread on a new message, and on an existing message (--log)", async () => {
     const f = fakeFetch([

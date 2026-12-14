@@ -42,6 +42,20 @@ describe("Cache", () => {
     expect(existsSync(dir)).toBe(false);
   });
 
+  it("peek reads a fresh entry without loading; a missing, stale or corrupt one is undefined", async () => {
+    let t = 0;
+    const dir = join(tempHome(), "c");
+    const cache = new Cache(dir, () => t);
+    expect(await cache.peek("names/1", 1000)).toBeUndefined();
+    await cache.get("names/1", 1000, async () => "박진숙");
+    expect(await cache.peek("names/1", 1000)).toBe("박진숙");
+    t = 1001;
+    expect(await cache.peek("names/1", 1000)).toBeUndefined();
+    const { writeFileSync } = await import("node:fs");
+    writeFileSync(join(dir, "names", "1.json"), "{oops");
+    expect(await cache.peek("names/1", 1e9)).toBeUndefined();
+  });
+
   it("rejects keys that escape the cache dir", async () => {
     const cache = new Cache(join(tempHome(), "c"));
     await expect(cache.get("../x", 1, async () => 1)).rejects.toThrow(/invalid cache key/);
