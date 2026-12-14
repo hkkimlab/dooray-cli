@@ -25,6 +25,17 @@ export class Cache {
   ) {}
 
   async get<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
+    const cached = await this.peek<T>(key, ttlMs);
+    if (cached !== undefined) return cached;
+    const file = this.file(key);
+    const data = await load();
+    await mkdir(dirname(file), { recursive: true, mode: 0o700 });
+    await writeFile(file, JSON.stringify({ savedAt: this.now(), data }), { mode: 0o600 });
+    return data;
+  }
+
+  /** The entry if it is fresh, otherwise undefined; never loads. */
+  async peek<T>(key: string, ttlMs: number): Promise<T | undefined> {
     const file = this.file(key);
     try {
       const entry = JSON.parse(await readFile(file, "utf8")) as { savedAt: number; data: T };
@@ -32,10 +43,7 @@ export class Cache {
     } catch {
       // missing or corrupt entry: treat as a miss
     }
-    const data = await load();
-    await mkdir(dirname(file), { recursive: true, mode: 0o700 });
-    await writeFile(file, JSON.stringify({ savedAt: this.now(), data }), { mode: 0o600 });
-    return data;
+    return undefined;
   }
 
   async drop(key: string): Promise<void> {

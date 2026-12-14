@@ -13,6 +13,9 @@ export interface Channel {
   status?: string;
   displayed?: boolean;
   updatedAt?: string;
+  /** everyone in the channel, me included (untitled 1:1 and group channels are named by these) */
+  users?: { participants?: { type?: string; member?: { organizationMemberId: string } }[] };
+  me?: { member?: { organizationMemberId: string } };
 }
 
 export interface MessageLog {

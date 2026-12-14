@@ -9,7 +9,8 @@ export interface ClientOptions {
   baseUrl: string;
   fileUrl: string;
   fetch?: typeof fetch;
-  sleep?: (ms: number) => Promise<void>;
+  /** retry waits; a given signal may end the wait early */
+  sleep?: (ms: number, signal?: AbortSignal) => Promise<void>;
   bucket?: Pick<TokenBucket, "acquire" | "sync" | "drain">;
   /** Receives request/response trace lines. Never includes the token. */
   debug?: (line: string) => void;
@@ -27,6 +28,8 @@ export interface Envelope<T> {
 interface RequestOpts {
   query?: Query;
   body?: unknown;
+  /** gives up the request (and any retry wait) when aborted; the call rejects with the signal's reason */
+  signal?: AbortSignal;
 }
 
 interface FileOpts {
@@ -86,7 +89,7 @@ interface EnvelopeHeader {
 
 export class Client {
   private readonly fetchFn: typeof fetch;
-  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly sleep: (ms: number, signal?: AbortSignal) => Promise<void>;
   private readonly bucket: Pick<TokenBucket, "acquire" | "sync" | "drain">;
   private readonly trustedOrigins: Set<string>;
 
@@ -112,6 +115,7 @@ export class Client {
       body: hasBody ? JSON.stringify(opts.body) : undefined,
       json: hasBody,
       timeout: true,
+      signal: opts.signal,
     });
     return this.parse<T>(res);
   }
@@ -159,13 +163,13 @@ export class Client {
   private async exchange(
     method: string,
     url: string,
-    init: { body?: ReqBody; json?: boolean; timeout?: boolean },
+    init: { body?: ReqBody; json?: boolean; timeout?: boolean; signal?: AbortSignal },
   ): Promise<Response> {
     let target = url;
     let m = method;
     let body = init.body;
     for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-      const res = await this.send(m, target, body, init.json === true, init.timeout === true);
+      const res = await this.send(m, target, body, init.json === true, init.timeout === true, init.signal);
       const location = res.headers.get("location");
       if (res.status < 300 || res.status >= 400 || !location) return res;
       await res.body?.cancel();
@@ -190,24 +194,38 @@ export class Client {
     return h;
   }
 
-  private async send(method: string, url: string, body: ReqBody | undefined, json: boolean, timeout: boolean): Promise<Response> {
+  private async send(
+    method: string,
+    url: string,
+    body: ReqBody | undefined,
+    json: boolean,
+    timeout: boolean,
+    signal?: AbortSignal,
+  ): Promise<Response> {
     const idempotent = IDEMPOTENT.has(method);
+    const wait = async (ms: number) => {
+      await this.sleep(ms, signal);
+      signal?.throwIfAborted();
+    };
     for (let attempt = 0; ; attempt++) {
       const last = attempt >= MAX_ATTEMPTS - 1;
-      await this.bucket.acquire();
+      signal?.throwIfAborted();
+      await untilAborted(this.bucket.acquire(), signal);
       this.opts.debug?.(`${method} ${url}`);
       let res: Response;
+      const signals = [...(timeout ? [AbortSignal.timeout(JSON_TIMEOUT_MS)] : []), ...(signal ? [signal] : [])];
       try {
         res = await this.fetchFn(url, {
           method,
           headers: this.headersFor(url, json),
           body,
           redirect: "manual",
-          signal: timeout ? AbortSignal.timeout(JSON_TIMEOUT_MS) : undefined,
+          signal: signals.length > 1 ? AbortSignal.any(signals) : signals[0],
         });
       } catch (e) {
+        signal?.throwIfAborted();
         if (!idempotent || last) throw networkError(e);
-        await this.sleep(backoff(attempt));
+        await wait(backoff(attempt));
         continue;
       }
       this.bucket.sync(parseRateLimitHeaders(res.headers));
@@ -217,12 +235,12 @@ export class Client {
         this.bucket.drain();
         await res.body?.cancel();
         if (last) throw apiError(429, "rate limited");
-        await this.sleep(retryAfterMs(res) ?? backoff(attempt));
+        await wait(retryAfterMs(res) ?? backoff(attempt));
         continue;
       }
       if (res.status >= 500 && idempotent && !last) {
         await res.body?.cancel();
-        await this.sleep(backoff(attempt));
+        await wait(backoff(attempt));
         continue;
       }
       return res;
@@ -259,6 +277,17 @@ export class Client {
       ...(typeof data.hasMore === "boolean" && { hasMore: data.hasMore }),
     };
   }
+}
+
+/** p, or the signal's reason as soon as it aborts (p itself keeps running). */
+function untilAborted<T>(p: Promise<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) return p;
+  return new Promise<T>((resolve, reject) => {
+    const stop = () => reject(signal.reason);
+    if (signal.aborted) return stop();
+    signal.addEventListener("abort", stop, { once: true });
+    p.then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
+  });
 }
 
 function networkError(e: unknown): DoorayError {

@@ -87,6 +87,8 @@ export interface RunOpts {
   env?: Record<string, string>;
   mail?: MailBackend;
   sso?: Scraper;
+  /** clock for time budgets (default: real time) */
+  now?: () => number;
 }
 
 /** Runs the CLI in-process with an isolated HOME/XDG dirs. */
@@ -114,6 +116,7 @@ export async function runCli(args: string[], opts: RunOpts = {}): Promise<RunRes
     sleep: async () => {},
     mail: opts.mail,
     sso: opts.sso,
+    now: opts.now,
   };
   const code = await run(["node", "dooray", ...args], io);
   return { code, out, err };

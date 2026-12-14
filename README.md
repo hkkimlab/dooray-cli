@@ -206,8 +206,8 @@ hooks:                                 # messenger send --hook <이름>
 
 | 명령 | 설명 |
 |---|---|
-| `messenger channel list [--type --search --all]` | 대화방 목록 |
-| `messenger logs <대화방> [-n]` | 최신 메시지 n개 읽기 (기본 20, 비공개 API) |
+| `messenger channel list [--type --search --all --name-budget <초>]` | 대화방 목록. 제목 없는 방(1:1·여러 명 방)은 TITLE 칸에 나를 뺀 참여자 이름을 `, `로 이어 보입니다. json은 방마다 `participants`(`organizationMemberId`·`name`, 나 포함)와 `meId`를 더합니다. 이름은 정해 둔 시간(기본 30초) 안에서만 새로 찾습니다(아래 "회원 이름 채우기") |
+| `messenger logs <대화방> [-n]` | 최신 메시지 n개 읽기 (기본 20, 비공개 API). 서버가 보낸 사람 이름을 안 주면 채웁니다 |
 | `messenger logs <대화방> -n <1000 초과>` · `--all` | 1000개씩 거슬러 이어 받기 / 처음 메시지까지 |
 | `messenger logs <대화방> --since --until [-n]` | 보낸 시각 범위 (KST, 양 끝 포함, CLI가 거름) |
 | `messenger logs <대화방> --count-only [--all \| --since --until]` | 개수만: 단독은 최신 seq(상한), 범위·`--all`은 정확한 개수와 type별 개수 |
@@ -242,6 +242,18 @@ hooks:                                 # messenger send --hook <이름>
   날짜만 준 `--until`은 그날 23:59:59.999까지 포함합니다. 범위를 주면 기본은 범위 전체, `-n`을 함께 주면 범위 안의 최신 n개입니다.
 - `seq`는 방의 첫 메시지가 1이고 하나씩 늘지만 지운 메시지 등으로 비는 번호가 있습니다. `--count-only` 단독 결과(최신 seq)는 개수의 상한일 뿐입니다.
 - 여러 번 요청하면 받은 개수와 가장 오래된 날짜를 stderr에 보여 줍니다(`--quiet`로 숨김). 스레드 안 답글은 따로 받지 않습니다.
+
+## 회원 이름 채우기
+
+- `messenger channel list`의 참여자 이름과 `messenger logs`의 보낸 사람 이름은 회원마다 `GET /common/v1/members/{id}`로 찾습니다.
+  한 번에 8개까지 동시에 묻고, 찾은 이름은 찾는 대로 회원마다 하루 동안 캐시에 둡니다(`cache clear`로 지움). 중간에 끊겨도 이미 찾은 이름은 남습니다.
+- 두레이는 1초에 5번쯤만 답하므로 `messenger channel list`는 새 이름을 정해 둔 시간 안에서만 찾습니다(`--name-budget <초>`, 기본 30초).
+  - 제목 없는 방의 참여자를 먼저 찾고, 그다음 제목 있는 방의 참여자를 찾습니다.
+  - 캐시에 있는 이름은 시간과 상관없이 언제나 싣습니다.
+  - 시간이 다 되면 새로 묻지 않고 묻던 것도 그만둔 뒤(다시 묻기 위해 기다리던 것 포함) 남은 사람의 이름은 빈 글자(`""`)로 둡니다. stderr에 이름 없는 사람 수를 알립니다(`--quiet`로 숨김). 다음 실행은 캐시에 남은 데서 이어 찾습니다.
+  - `--name-budget 0`이면 새로 묻지 않고 캐시에 있는 이름만 싣습니다.
+- 못 찾은 회원은 이름이 빈 글자(`""`)입니다. id를 이름 자리에 넣지 않습니다. 실패는 캐시에 두지 않아 다음 실행에서 다시 묻습니다.
+- `messenger logs` 표의 SENDER 칸은 이름이 없으면 회원 id를 보입니다(json의 `name`은 빈 글자).
 
 ## 라이선스
 
