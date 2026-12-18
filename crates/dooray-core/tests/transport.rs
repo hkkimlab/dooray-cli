@@ -121,3 +121,42 @@ async fn incomplete_folder_listing_keeps_orphan() {
     assert!(result.is_err());
     assert_eq!(std::fs::read(file).unwrap(), b"keep");
 }
+
+#[tokio::test]
+async fn shared_bandwidth_and_no_blind_file_update_replay() {
+    let s = MockServer::start().await;
+    Mock::given(method("GET"))
+        .respond_with(R::new(200).set_body_bytes(vec![7; 32768]))
+        .expect(1)
+        .mount(&s)
+        .await;
+    Mock::given(method("PUT"))
+        .respond_with(R::new(507))
+        .expect(1)
+        .mount(&s)
+        .await;
+    let c = client(&s).with_transfer_limit(131072);
+    let other = c.clone();
+    let dir = tempfile::tempdir().unwrap();
+    let src = dir.path().join("source.xlsx");
+    let dest = dir.path().join("dest");
+    std::fs::write(&src, vec![8; 32768]).unwrap();
+    let start = std::time::Instant::now();
+    let (up, down) = tokio::join!(
+        c.upload("PUT", "/upload", V::Null, &src, false),
+        other.download("/download", V::Null, &dest, false)
+    );
+    assert_eq!(up.unwrap_err().api_code, 507);
+    down.unwrap();
+    assert!(start.elapsed() >= std::time::Duration::from_millis(490));
+    assert_eq!(std::fs::read(dest).unwrap(), vec![7; 32768]);
+    let requests = s.received_requests().await.unwrap();
+    let upload = requests.iter().find(|r| r.method == "PUT").unwrap();
+    assert!(upload.body.windows(11).any(|v| v == b"source.xlsx"));
+    assert!(
+        upload
+            .body
+            .windows(32768)
+            .any(|v| v.iter().all(|&b| b == 8))
+    );
+}

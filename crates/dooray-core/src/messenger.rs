@@ -401,7 +401,7 @@ impl Client {
                     safe_name(name)?
                 }
                 .to_owned();
-                Self::save_stream(r, Path::new(&dest)).await?;
+                self.save_stream(r, Path::new(&dest)).await?;
                 Ok(json!({"fileId":y,"path":dest}))
             }
             _ => Err(usage("invalid messenger action")),

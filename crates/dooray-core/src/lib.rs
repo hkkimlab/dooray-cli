@@ -102,6 +102,54 @@ pub struct Client {
     cfg: Arc<Config>,
     http: reqwest::Client,
     bucket: Arc<Mutex<Bucket>>,
+    bandwidth: Option<Arc<Bandwidth>>,
+}
+
+// One payload budget across all file transfers, independent of API rate limits.
+struct Bandwidth {
+    bytes_per_second: u64,
+    next: Mutex<Instant>,
+}
+impl Bandwidth {
+    async fn wait(&self, bytes: usize) {
+        let deadline = {
+            let mut next = self.next.lock().await;
+            *next = (*next).max(Instant::now())
+                + Duration::from_secs_f64(bytes as f64 / self.bytes_per_second as f64);
+            *next
+        };
+        tokio::time::sleep_until(deadline).await;
+    }
+
+    async fn part(self: &Arc<Self>, path: &Path) -> Result<reqwest::multipart::Part> {
+        use tokio::io::AsyncReadExt;
+        let file = tokio::fs::File::open(path).await?;
+        let size = file.metadata().await?.len();
+        let stream = futures_util::stream::try_unfold(
+            (file, self.clone()),
+            |(mut file, limit)| async move {
+                let mut buf = vec![0u8; 65536];
+                let n = file.read(&mut buf).await?;
+                if n == 0 {
+                    return Ok::<_, std::io::Error>(None);
+                }
+                buf.truncate(n);
+                limit.wait(n).await;
+                Ok(Some((buf, (file, limit))))
+            },
+        );
+        let part =
+            reqwest::multipart::Part::stream_with_length(reqwest::Body::wrap_stream(stream), size)
+                .file_name(
+                    path.file_name()
+                        .ok_or_else(|| usage("file name"))?
+                        .to_string_lossy()
+                        .into_owned(),
+                )
+                .mime_str(mime_guess::from_path(path).first_or_octet_stream().as_ref())
+                .map_err(|_| usage("file type"))?;
+        Ok(part)
+    }
 }
 struct Bucket {
     capacity: f64,
@@ -202,6 +250,7 @@ impl Client {
         Ok(Self {
             cfg: Arc::new(cfg),
             http,
+            bandwidth: None,
             bucket: Arc::new(Mutex::new(Bucket {
                 capacity: 20.,
                 rate: 5.,
@@ -209,6 +258,17 @@ impl Client {
                 at: Instant::now(),
             })),
         })
+    }
+    /// Limit aggregate upload and download payload bytes per second. Zero disables pacing.
+    /// Clones made after this call share the same budget.
+    pub fn with_transfer_limit(mut self, bytes_per_second: u64) -> Self {
+        self.bandwidth = (bytes_per_second > 0).then(|| {
+            Arc::new(Bandwidth {
+                bytes_per_second,
+                next: Mutex::new(Instant::now()),
+            })
+        });
+        self
     }
     async fn acquire(&self) {
         loop {
@@ -242,7 +302,8 @@ impl Client {
         let mut secure = false;
         for _ in 0..=5 {
             secure |= u.scheme() == "https";
-            let idempotent = matches!(method, "GET" | "PUT" | "DELETE" | "HEAD");
+            let idempotent = !matches!(body, Body::Upload(..))
+                && matches!(method, "GET" | "PUT" | "DELETE" | "HEAD");
             for attempt in 0..3 {
                 self.acquire().await;
                 let mut req = self.http.request(
@@ -263,7 +324,11 @@ impl Client {
                         if let Some(t) = kind {
                             form = form.text("type", t.to_owned())
                         }
-                        req.multipart(form.file(key.to_owned(), p).await?)
+                        let form = match &self.bandwidth {
+                            Some(limit) => form.part(key.to_owned(), limit.part(p).await?),
+                            None => form.file(key.to_owned(), p).await?,
+                        };
+                        req.multipart(form)
                     }
                 };
                 if let Some(trace) = self.cfg.trace {
@@ -499,9 +564,9 @@ impl Client {
         let r = self
             .exchange("GET", url(base, path, &q)?, Body::Empty, true)
             .await?;
-        Self::save_stream(r, dest).await
+        self.save_stream(r, dest).await
     }
-    async fn save_stream(mut r: Response, dest: &Path) -> Result<()> {
+    async fn save_stream(&self, mut r: Response, dest: &Path) -> Result<()> {
         use tokio::io::AsyncWriteExt;
         match r.status().as_u16() {
             200..=299 => (),
@@ -521,6 +586,9 @@ impl Client {
             .await
             .map_err(|_| api(0, "network: incomplete download"))?
         {
+            if let Some(limit) = &self.bandwidth {
+                limit.wait(chunk.len()).await;
+            }
             output.write_all(&chunk).await?
         }
         output.flush().await?;

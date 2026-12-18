@@ -6,7 +6,7 @@ license.workspace = true
 
 [features]
 default = ["services"]
-services = ["dep:futures-util", "dep:regex"]
+services = ["dep:regex"]
 
 [dependencies]
 tokio.workspace = true
@@ -15,7 +15,8 @@ serde.workspace = true
 chrono.workspace = true
 tempfile.workspace = true
 reqwest = {version="0.12", default-features=false, features=["rustls-tls","json","stream","multipart"]}
-futures-util = { version="0.3", optional=true }
+futures-util = "0.3"
+mime_guess="2"
 regex = { version="1", optional=true }
 
 [dev-dependencies]

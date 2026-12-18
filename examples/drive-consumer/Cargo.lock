@@ -164,9 +164,11 @@ dependencies = [
 
 [[package]]
 name = "dooray-core"
-version = "0.6.0"
+version = "0.6.1"
 dependencies = [
  "chrono",
+ "futures-util",
+ "mime_guess",
  "reqwest",
  "serde",
  "serde_json",
