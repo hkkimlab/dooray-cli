@@ -32,6 +32,13 @@
 
 비교 과정에서 도움말과 잘못된 인자 처리, 확인 문구, 작성자가 회원이 아닌 댓글에 없던 필드가 생기는 문제를 수정했다. 위험한 기존 동작과의 차이는 의도적이다. 미러링은 파일명 충돌·경로 이탈·심볼릭 링크·불완전한 페이지가 발견되면 삭제를 진행하지 않는다. 다운로드는 같은 폴더의 임시 파일에 스트리밍한 뒤 완료 시 교체한다. `tests/mirror.rs`와 `tests/transport.rs`에서 대소문자 별칭, 링크, 목록 이상과 잘린 응답을 재현한다.
 
+## 원격 검증 결과와 최초 등록
+
+- 2026-12-18, 검증 브랜치 `rust-verify/0.6.0`의 [f902ca425ff0ccf43cdb28d8e14b0fbe3ed8b17e](https://github.com/hkkimlab/dooray-cli/commit/f902ca425ff0ccf43cdb28d8e14b0fbe3ed8b17e)에서 [Actions 50241930881](https://github.com/hkkimlab/dooray-cli/actions/runs/50241930881) 성공. 필수 검사와 6개 네이티브 작업 모두 성공했다. 검증 전용 실행이라 publish, registry-install은 실행되지 않았다.
+- macOS arm64·x64, Windows arm64·x64, Linux arm64·x64에서 빌드한 뒤 같은 메인 tarball과 플랫폼 tarball을 임시 prefix에 설치했다. 각 환경에서 버전·도움말·JSON·인증 오류·사용법 오류·인자·바이너리 누락 안내를 확인했다. Linux 바이너리에서 가장 높은 glibc 심볼 버전은 두 대상 모두 2.34였다. 최초 로컬 glibc 불일치는 빌드 환경을 맞춰 해결했다.
+- 다운로드한 7개 tarball의 메타데이터와 바이너리 형식을 검사하고 SHA-512를 로컬 `artifacts/integrity.json`에 기록했다. Actions macOS arm64 산출물의 로컬 재설치와 실조회 16개 경로도 모두 통과했다. 프로젝트 로컬 설치에서 `node_modules/.bin/dooray`를 확인했다.
+- [기존 메인 0.5.0 게시](https://github.com/hkkimlab/dooray-cli/actions/runs/49241619609)에 사용한 publish.yml을 유지했다. 관리 계정으로 메인과 신규 패키지 6개의 쓰기 권한을 확인했다. 새 패키지는 [npm 최초 등록 절차](https://github.blog/changelog/2026-10-02-npm-staged-publishing-now-supports-creating-new-packages/)로 위 검증을 거친 실제 산출물을 stage에 올려 등록한 뒤 각각 hkkimlab/dooray-cli의 publish.yml에 직접 게시 권한을 설정했다. [npm은 같은 버전의 대기본이 존재하면 게시를 허용하지 않으므로](https://docs.npmjs.com/cli/v11/commands/npm-stage/) 최초 등록용 대기본만 정리한 뒤 정식 태그 실행에서 검증한 파일을 게시한다.
+
 ## 재검증과 게시
 
 1. `npm ci`, `npm run typecheck`, `npm run build`, `npm test`, `node scripts/commands.mjs --check`, `cargo build`, `npm run test:parity` 및 publish.yml의 Rust 검사를 실행한다. 명령 추가 시 `node scripts/commands.mjs`로 정의를 갱신한다.
