@@ -1,0 +1,8 @@
+#compdef dooray
+# zsh: source <(dooray completion zsh)   or save as _dooray in your $fpath
+_dooray() {
+  local -a candidates
+  candidates=("${(@f)$(dooray __complete ${words[2,CURRENT-1]} 2>/dev/null)}")
+  compadd -a candidates
+}
+compdef _dooray dooray

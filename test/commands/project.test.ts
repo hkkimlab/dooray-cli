@@ -204,3 +204,23 @@ describe("member", () => {
     expect((await runCli(["member", "get", "me"], { home: h, fetch: f })).out).toContain("h@example.com");
   });
 });
+
+it.each(["milestone", "tag", "member"])("project %s get keeps response fields", async (kind) => {
+  const row = { id: ME, name: "mock", custom: false };
+  const f = fakeFetch([{ method: "GET", path: `${PP}/${kind}s/${ME}`, body: ok(row) }]);
+  const r = await runCli(["project", kind, "get", ME, "--project", P, "-o", "json"], { home: home(), fetch: f });
+  expect(JSON.parse(r.out)).toEqual(row);
+});
+
+it("workflow list CSV quotes names", async () => {
+  const f = fakeFetch([{ path: `${PP}/workflows`, body: ok([{ id: ME, name: "a,b", order: 100 }], 1) }]);
+  const r = await runCli(["project", "workflow", "list", "--project", P, "-o", "csv"], { home: home(), fetch: f });
+  expect(r.out).toContain('"a,b"');
+});
+
+it("updates a template by id", async () => {
+  const f = fakeFetch([{ method: "PUT", path: `${PP}/templates/${ME}`, body: ok(null) }]);
+  const r = await runCli(["project", "template", "update", ME, "--project", P, "--name", "주간", "--subject", "변경"], { home: home(), fetch: f });
+  expect(r.code).toBe(0);
+  expect(f.calls[0]!.body).toEqual({ templateName: "주간", subject: "변경" });
+});

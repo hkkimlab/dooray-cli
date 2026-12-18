@@ -373,3 +373,10 @@ describe("post files", () => {
     expect((await runCli(["post", "file", "download", POST, "f2", "--project", P], { home: h, fetch: f })).err).toContain("unsafe file name");
   });
 });
+
+it("task comment preserves missing creator fields", async () => {
+  const row = { id: "c1", creator: { type: "emailUser", emailUser: { emailAddress: "mock@example.com" } } };
+  const f = fakeFetch([{ path: `${PP}/${POST}/logs`, body: ok([row], 1) }]);
+  const r = await runCli(["task", "comment", "list", POST, "--project", P, "-o", "json"], { home: home(), fetch: f });
+  expect(JSON.parse(r.out)).toEqual([row]);
+});

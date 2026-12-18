@@ -1,13 +1,18 @@
 {
   "name": "@hkkimlab/dooray-cli",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Dooray CLI (gov-dooray first): drive sync, project/post, wiki, calendar, reservation, messenger, mail",
   "type": "module",
   "bin": {
-    "dooray": "dist/bin.js"
+    "dooray": "npm/dooray.mjs"
   },
   "files": [
-    "dist",
+    "npm/dooray.mjs",
+    "npm/adapter.mjs",
+    "dist/mail/backend.js",
+    "dist/sso/institution.js",
+    "dist/sso/token.js",
+    "dist/core/errors.js",
     "README.md",
     "THIRD_PARTY_NOTICES.md"
   ],
@@ -27,17 +32,18 @@
     "prepare": "npm run build",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "pack:rust": "node scripts/pack.mjs",
+    "test:install": "node scripts/install.mjs",
+    "release:publish": "node scripts/publish.mjs",
+    "test:parity": "node scripts/parity.mjs"
   },
   "license": "MIT",
   "private": false,
   "dependencies": {
-    "commander": "^15.0.0",
     "imapflow": "^2.5.5",
     "mailparser": "^3.9.46",
-    "nodemailer": "^10.1.7",
-    "string-width": "^8.3.0",
-    "yaml": "^2.9.1"
+    "nodemailer": "^10.1.7"
   },
   "devDependencies": {
     "@types/mailparser": "^3.9.0",
@@ -45,9 +51,18 @@
     "@types/nodemailer": "^8.0.2",
     "@vitest/coverage-v8": "^5.0.5",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "commander": "^15.0.0",
+    "yaml": "^2.9.1",
+    "string-width": "^8.3.0"
   },
   "optionalDependencies": {
-    "playwright": "^1.64.1"
+    "playwright": "^1.64.1",
+    "@hkkimlab/dooray-cli-darwin-arm64": "0.6.0",
+    "@hkkimlab/dooray-cli-darwin-x64": "0.6.0",
+    "@hkkimlab/dooray-cli-linux-arm64": "0.6.0",
+    "@hkkimlab/dooray-cli-linux-x64": "0.6.0",
+    "@hkkimlab/dooray-cli-win32-arm64": "0.6.0",
+    "@hkkimlab/dooray-cli-win32-x64": "0.6.0"
   }
 }

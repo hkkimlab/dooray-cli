@@ -1,0 +1,2 @@
+# fish: dooray completion fish > ~/.config/fish/completions/dooray.fish
+complete -c dooray -f -a '(dooray __complete (commandline -opc)[2..-1] 2>/dev/null)'

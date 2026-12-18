@@ -181,3 +181,26 @@ describe("doctor", () => {
     expect(r.out).toMatch(/config\s+FAIL/);
   });
 });
+
+it("explicit profile overrides DOORAY_PROFILE and the default", async () => {
+  const home = homeWith("default_profile: a\nprofiles:\n  a: {env: gov}\n  b: {env: commercial}\n");
+  const r = await runCli(["config", "get", "env", "--profile", "b", "--no-color"], { home, env: { DOORAY_PROFILE: "invalid" } });
+  expect(r.out.trim()).toBe("commercial");
+});
+
+it.each([[], ["drive"], ["drive", "changes", "--help"]].map(args => ({ args })))("group/help $args", async ({args}) => {
+  const r = await runCli(args);
+  expect(r.code).toBe(0);
+  expect(r.err + r.out).toContain("Usage: dooray");
+});
+
+it.each([
+  ["drive get", "missing required argument 'file'"],
+  ["project tag get xx", "required option '--project <project>' not specified"],
+  ["drive changes --size", "option '--size <n>' argument missing"],
+  ["drive list --limit -1 -o json", "option '--limit <n>' argument '-1' is invalid. must be a non-negative integer"],
+  ["drive get foo bar", "too many arguments for 'get'. Expected 1 argument but got 2: foo, bar."],
+])("usage error for %s", async (args, message) => {
+  const r = await runCli(args.split(" "));
+  expect(r).toEqual({ code: 2, err: "error: " + message + "\n", out: "" });
+});

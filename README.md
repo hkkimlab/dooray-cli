@@ -11,30 +11,65 @@ dooray <명사> <동사> [인자] [옵션]
 
 ## 설치
 
-Node.js 22 이상이 필요합니다.
-
-### 1. npm (권장)
+Node.js 22 이상에서 아래 명령으로 최신 정식 버전을 설치합니다.
 
 ```bash
 npm install -g @hkkimlab/dooray-cli
+dooray --version
+dooray --help
 ```
 
-### 2. 저장소에서 직접
+### 0.6.0 Rust 이행
+
+기존 `dooray` 명령, `task` 별칭, 프로필, YAML 경로와 인증 방식을 유지합니다. 업그레이드 후 `dooray auth status`로 선택된 프로필을 확인하세요. 기존 설정을 다시 저장할 필요가 없습니다.
+
+npm은 현재 OS와 Node 아키텍처에 맞는 동일 버전의 실행 파일을 선택합니다. 대상은 macOS, Windows MSVC, Linux glibc 2.35 이상에서 각각 arm64와 x64입니다. Alpine/musl은 지원하지 않습니다. 설치 시 Rust 컴파일이나 별도 바이너리 다운로드는 없습니다. 선택 의존성을 생략하면 실행 파일도 빠지므로 `npm install -g --include=optional @hkkimlab/dooray-cli`로 복구하세요.
+
+명령 처리와 출력은 Rust에서 수행합니다. IMAP/SMTP 및 기관 브라우저 로그인은 npm에 포함된 Node 어댑터를 사용합니다. `auth sso`에는 Playwright와 Chrome 또는 Chromium이 필요합니다. 설치된 Google Chrome이 없으면 `npx playwright install chromium`으로 준비하세요. 기관 인증서 문제로 TLS 검사를 해제해야 하는 경우에만 `DOORAY_SSO_INSECURE_TLS=true`를 설정하세요.
+
+### 소스 빌드와 격리 설치 시험
+
+최신 안정 Rust와 Node.js 22.12 이상을 준비합니다. 메인 tarball과 플랫폼 tarball을 함께 검증하려면 다음과 같이 실행합니다.
 
 ```bash
-git clone https://github.com/hkkimlab/dooray-cli.git
-cd dooray-cli
-npm ci                                  # prepare 단계에서 dist/ 를 빌드
-npm install -g "$(npm pack --silent)"
+npm ci
+cargo build --workspace --release --locked
+npm run pack:rust
+npm run test:install
 ```
 
-> `npm install -g git+ssh://git@github.com/hkkimlab/dooray-cli.git` 한 줄 설치는 쓰지 마세요.
-> npm 11에서는 전역(`-g`) git 설치가 prepare 빌드를 망가뜨립니다(전역 설정이 clone의 의존성 설치로 새어 들어감,
-> 2026-10-19 npm 11.16에서 실측). 전역이 아닌 `npm install git+ssh://…`는 정상 동작합니다.
+`npm run test:install`은 임시 prefix에서 설치와 실행을 확인하고 정리합니다. 일반 검증은 실제 두레이 계정을 사용하지 않습니다. 호환성 표, 실서비스 확인 범위, 미검증 항목과 배포 절차는 [이행 기록](https://github.com/hkkimlab/dooray-cli/blob/main/docs/rust-port.md)에 있습니다.
 
-`auth sso`는 TLS 인증서를 검사합니다. 기관 자체 인증서 때문에 막히면 `DOORAY_SSO_INSECURE_TLS=true`로만 끌 수 있습니다.
-`auth sso`를 쓰려면 Playwright가 필요합니다. 선택 의존성으로 함께 설치되며, 설치된 Google Chrome이 있으면
-그것을 쓰고 없으면 `npx playwright install chromium`으로 받은 Chromium을 씁니다.
+### 다른 Rust 프로그램에서 Drive 사용
+
+저장소를 원하는 버전으로 체크아웃하고 Cargo.toml에 경로를 지정합니다. crates.io 등록이나 npm 설치는 필요하지 않습니다.
+
+```toml
+[dependencies]
+dooray-core = { path = "../dooray-cli/crates/dooray-core", default-features = false }
+```
+
+```rust
+use dooray_core::{Changes, Client, Config, Result, drive::DriveOps};
+use std::path::Path;
+
+async fn fetch(token: &str, drive: &str, dest: &Path) -> Result<()> {
+    let client = Client::new(Config::preset(token, "gov")?)?;
+    let page = client.changes(drive, Changes {
+        size: Some(20),
+        ..Default::default()
+    }).await?;
+    if let Some(file) = page.iter().map(|row| &row["file"])
+        .find(|file| file["type"] == "file")
+        && let Some(id) = file["id"].as_str()
+    {
+        client.drive(drive).fetch(id, dest).await?;
+    }
+    Ok(())
+}
+```
+
+`Config::new(token, base_url, file_url)`로 호스트를 주입할 수 있습니다. 같은 클라이언트와 복제본은 연결 풀과 요청 제한을 공유합니다. `changes`는 한 페이지만 반환하며 다음 요청의 `since`와 `file_id`는 호출자가 결정합니다. 추가 JSON 필드를 보존하며 큰 정수는 문자열로 전달합니다. 실행 가능한 예제는 `examples/drive-consumer`에 있습니다. 공통 코드 변경을 반영하려면 CLI와 각 소비자 앱에서 라이브러리 버전 또는 체크아웃을 갱신하고 각각 다시 빌드해야 합니다.
 
 ---
 

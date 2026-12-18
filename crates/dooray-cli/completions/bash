@@ -1,0 +1,6 @@
+# bash: source <(dooray completion bash)
+_dooray() {
+  local IFS=$'\n'
+  COMPREPLY=( $(compgen -W "$(dooray __complete "${COMP_WORDS[@]:1:COMP_CWORD-1}" 2>/dev/null)" -- "${COMP_WORDS[COMP_CWORD]}") )
+}
+complete -F _dooray dooray

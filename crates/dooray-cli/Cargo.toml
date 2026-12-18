@@ -1,0 +1,21 @@
+[package]
+name = "dooray-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "dooray"
+path = "src/main.rs"
+
+[dependencies]
+dooray-core = {path="../dooray-core"}
+tokio.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+chrono.workspace = true
+tempfile.workspace = true
+clap={version="4",features=["string"]}
+serde_yaml="0.9"
+unicode-width="0.2"
+rpassword="7"

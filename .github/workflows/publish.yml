@@ -1,29 +1,121 @@
-# Push a tag like v0.3.0 (matching package.json "version") to publish @hkkimlab/dooray-cli to npmjs.com.
-# Auth is npm trusted publishing (OIDC): no token secret; the package's npmjs.com settings trust this workflow.
 name: publish
 
 on:
   push:
+    branches: ["**"]
     tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
+  checks:
+    runs-on: ubuntu-22.04
+    outputs:
+      full: ${{ steps.mode.outputs.full }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: mode
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && (startsWith(github.ref, 'refs/heads/rust-verify/') || startsWith(github.ref, 'refs/tags/v')))
+        run: echo "full=true" >> "$GITHUB_OUTPUT"
+      - name: Check exact release tag
+        if: github.ref_type == 'tag'
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - run: npm ci
+      - run: npm run typecheck && npm run build && node scripts/commands.mjs --check
+      - run: npm test && node --test scripts/test-publish.mjs
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --workspace --all-features
+      - run: cargo build --locked -p dooray-core --no-default-features
+      - run: cargo test --locked --manifest-path examples/drive-consumer/Cargo.toml
+      - run: cargo build --locked && npm run test:parity
+      - if: steps.mode.outputs.full == 'true'
+        run: npm run pack:rust -- main
+      - if: steps.mode.outputs.full == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-main
+          path: artifacts/*.tgz
+          if-no-files-found: error
+
+  native:
+    needs: checks
+    if: needs.checks.outputs.full == 'true'
+    strategy:
+      fail-fast: false
+      matrix: &targets
+        include:
+          - { runner: ubuntu-22.04, os: linux, arch: x64, host: x86_64-unknown-linux-gnu }
+          - { runner: ubuntu-22.04-arm, os: linux, arch: arm64, host: aarch64-unknown-linux-gnu }
+          - { runner: macos-15-intel, os: darwin, arch: x64, host: x86_64-apple-darwin }
+          - { runner: macos-15, os: darwin, arch: arm64, host: aarch64-apple-darwin }
+          - { runner: windows-2025, os: win32, arch: x64, host: x86_64-pc-windows-msvc }
+          - { runner: windows-11-arm, os: win32, arch: arm64, host: aarch64-pc-windows-msvc }
+    runs-on: ${{ matrix.runner }}
+    env:
+      EXPECT_PLATFORM: ${{ matrix.os }}-${{ matrix.arch }}
+      RUSTUP_TOOLCHAIN: stable-${{ matrix.host }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          architecture: ${{ matrix.arch }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: npm-main
+          path: artifacts
+      - run: rustup toolchain install stable-${{ matrix.host }} --profile minimal
+      - run: cargo build --locked --workspace --release
+      - run: npm run pack:rust -- native
+      - run: npm run test:install
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm-${{ env.EXPECT_PLATFORM }}
+          path: artifacts/*-${{ env.EXPECT_PLATFORM }}-*.tgz
+          if-no-files-found: error
+
   publish:
-    runs-on: ubuntu-latest
+    needs: [checks, native]
+    if: github.repository == 'hkkimlab/dooray-cli' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.checks.result == 'success' && needs.native.result == 'success'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - name: Tag must match package.json version
-        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
-      # trusted publishing needs npm >= 11.5.1; Node 22 ships npm 10
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: npm-*
+          path: artifacts
+          merge-multiple: true
+      - name: Verify the tagged commit is the head of main
+        run: test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse HEAD)"
       - run: npm install -g npm@11
-      - run: npm ci
-      - run: npm test
-      # verbose: shows why the OIDC token exchange failed when trusted publishing is refused
-      - run: npm publish --loglevel verbose
+      - run: npm run release:publish
+
+  registry-install:
+    needs: publish
+    strategy:
+      fail-fast: false
+      matrix: *targets
+    runs-on: ${{ matrix.runner }}
+    env:
+      EXPECT_PLATFORM: ${{ matrix.os }}-${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          architecture: ${{ matrix.arch }}
+      - run: npm run test:install -- --published

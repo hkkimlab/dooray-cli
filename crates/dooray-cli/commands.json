@@ -1,0 +1,3019 @@
+{
+ "name": "dooray",
+ "help": "Usage: dooray [options] [command]\n\nDooray collaboration CLI (gov-dooray by default)\n\nOptions:\n  -v, --version          output the version number\n  --profile <name>       config profile name (default: default_profile, or\n                         $DOORAY_PROFILE)\n  --env <env>            host preset override: gov|commercial\n  -o, --format <format>  output format: table|json|csv (default: \"table\")\n  --limit <n>            max rows for list commands\n  --quiet                suppress non-essential output\n  --no-color             disable color\n  --debug                print request/response trace lines (never the token)\n  -h, --help             display help for command\n\nCommands:\n  auth                   profiles and API tokens\n  config                 read and write config.yaml values for the selected\n                         profile\n  cache                  local lookup cache (projects, members, tags, ...)\n  doctor                 check config, file permissions, profile and API\n                         connectivity\n  drive                  Dooray drive: files, folders, shared links, pull/push\n                         mirroring\n  calendar               calendars, events, sharing and busy hours\n  reservation            resource (room, equipment, vehicle) reservations\n  member                 organization members\n  project                projects, milestones, workflows, tags, members,\n                         templates, hooks\n  post|task              project posts (업무): list, search, create, update,\n                         replace, workflow, comments, files\n  wiki                   wikis and wiki pages\n  messenger              Dooray messenger: send, channels, message logs, threads\n  mail                   Dooray mail over IMAP/SMTP (imap.dooray.com /\n                         smtp.dooray.com by default)\n  stream                 your Dooray activity feed (last 2 weeks)\n  contact                your contacts (주소록)\n  incoming-hook          incoming webhooks (bots that post into projects)\n  completion <shell>     print a completion script: bash | zsh | fish\n  help [command]         display help for command\n",
+ "aliases": [],
+ "opts": [
+  ["--profile <name>", "config profile name (default: default_profile, or $DOORAY_PROFILE)", false, null],
+  ["--env <env>", "host preset override: gov|commercial", false, null],
+  ["-o, --format <format>", "output format: table|json|csv", false, "table"],
+  ["--limit <n>", "max rows for list commands", false, null],
+  ["--quiet", "suppress non-essential output", false, null],
+  ["--no-color", "disable color", false, null],
+  ["--debug", "print request/response trace lines (never the token)", false, null]
+ ],
+ "args": [],
+ "children": [
+  {
+   "name": "auth",
+   "help": "Usage: dooray auth [options] [command]\n\nprofiles and API tokens\n\nOptions:\n  -h, --help        display help for command\n\nCommands:\n  login             store an API token (hidden prompt, or piped on stdin) for\n                    --profile (default: env name)\n  sso [options]     mint a Dooray API token by signing in through your\n                    organization's SSO (browser automation)\n  status            validate the active profile's token via members/me\n  list              list configured profiles\n  remove <profile>  delete a stored profile (the default moves to the first\n                    remaining one)\n  help [command]    display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "login",
+     "help": "Usage: dooray auth login [options]\n\nstore an API token (hidden prompt, or piped on stdin) for --profile (default:\nenv name)\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "sso",
+     "help": "Usage: dooray auth sso [options]\n\nmint a Dooray API token by signing in through your organization's SSO (browser\nautomation)\n\nOptions:\n  --id <username>      SSO username (default: prompt)\n  --token-name <name>  Dooray token name (default: dooray-cli)\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--id <username>", "SSO username (default: prompt)", false, null],
+      ["--token-name <name>", "Dooray token name (default: dooray-cli)", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "status",
+     "help": "Usage: dooray auth status [options]\n\nvalidate the active profile's token via members/me\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "list",
+     "help": "Usage: dooray auth list [options]\n\nlist configured profiles\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "remove",
+     "help": "Usage: dooray auth remove [options] <profile>\n\ndelete a stored profile (the default moves to the first remaining one)\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "profile",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "config",
+   "help": "Usage: dooray config [options] [command]\n\nread and write config.yaml values for the selected profile\n\nOptions:\n  -h, --help         display help for command\n\nCommands:\n  get [key]          show values (secrets masked); keys: default_profile,\n                     hooks.<name>, token, env, base_url, file_url,\n                     drive.default_drive_id, mail.username, mail.password,\n                     mail.imap_host, mail.imap_port, mail.smtp_host,\n                     mail.smtp_port\n  set <key> <value>  set a value (\"-\" reads it from stdin); keys:\n                     default_profile, hooks.<name>, token, env, base_url,\n                     file_url, drive.default_drive_id, mail.username,\n                     mail.password, mail.imap_host, mail.imap_port,\n                     mail.smtp_host, mail.smtp_port\n  help [command]     display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "get",
+     "help": "Usage: dooray config get [options] [key]\n\nshow values (secrets masked); keys: default_profile, hooks.<name>, token, env,\nbase_url, file_url, drive.default_drive_id, mail.username, mail.password,\nmail.imap_host, mail.imap_port, mail.smtp_host, mail.smtp_port\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "key",
+       false,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "set",
+     "help": "Usage: dooray config set [options] <key> <value>\n\nset a value (\"-\" reads it from stdin); keys: default_profile, hooks.<name>,\ntoken, env, base_url, file_url, drive.default_drive_id, mail.username,\nmail.password, mail.imap_host, mail.imap_port, mail.smtp_host, mail.smtp_port\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "key",
+       true,
+       false
+      ],
+      [
+       "value",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "cache",
+   "help": "Usage: dooray cache [options] [command]\n\nlocal lookup cache (projects, members, tags, ...)\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  clear           delete the selected profile's cache\n  help [command]  display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "clear",
+     "help": "Usage: dooray cache clear [options]\n\ndelete the selected profile's cache\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "doctor",
+   "help": "Usage: dooray doctor [options]\n\ncheck config, file permissions, profile and API connectivity\n\nOptions:\n  -h, --help  display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": []
+  },
+  {
+   "name": "drive",
+   "help": "Usage: dooray drive [options] [command]\n\nDooray drive: files, folders, shared links, pull/push mirroring\n\nOptions:\n  -h, --help                                display help for command\n\nCommands:\n  drives [options]                          list drives (private and project)\n  list [options] [folder]                   list a folder (id or /path; default: root)\n  get [options] <file>                      show file metadata\n  download [options] <file>                 download a file (default name: the remote name, in the current directory)\n  upload [options] <localPath>              upload a local file\n  update [options] <file> <localPath>       upload a new version of an existing file\n  mkdir [options] <name>                    create a folder\n  rename [options] <file> <newName>         rename a file or folder\n  mv [options] <file> <destFolder>          move a file or folder into another folder\n  cp [options] <file> <destFolder>          copy a file into a folder (destFolder is an id when --to-drive is another drive)\n  rm [options] <file>                       move a file or folder to the trash (--permanent deletes a file already in the trash)\n  link                                      shared links of a file\n  changes [options]                         list changes in the drive since a revision (v2 changes API)\n  pull [options] <remoteFolder> <localDir>  mirror a remote folder (id or /path) into a local directory\n  push [options] <localDir> <remoteFolder>  mirror a local directory (recursively, dot-files skipped) into a remote folder\n  help [command]                            display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "drives",
+     "help": "Usage: dooray drive drives [options]\n\nlist drives (private and project)\n\nOptions:\n  --type <type>    private|project\n  --scope <scope>  for project drives: private|public\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--type <type>", "private|project", false, null],
+      ["--scope <scope>", "for project drives: private|public", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "list",
+     "help": "Usage: dooray drive list [options] [folder]\n\nlist a folder (id or /path; default: root)\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null]
+     ],
+     "args": [
+      [
+       "folder",
+       false,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "get",
+     "help": "Usage: dooray drive get [options] <file>\n\nshow file metadata\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null]
+     ],
+     "args": [
+      [
+       "file",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "download",
+     "help": "Usage: dooray drive download [options] <file>\n\ndownload a file (default name: the remote name, in the current directory)\n\nOptions:\n  --drive <drive>      drive id or name (default: profile default_drive_id, else\n                       your private drive)\n  -O, --output <path>  local destination path\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+      ["-O, --output <path>", "local destination path", false, null]
+     ],
+     "args": [
+      [
+       "file",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "upload",
+     "help": "Usage: dooray drive upload [options] <localPath>\n\nupload a local file\n\nOptions:\n  --drive <drive>    drive id or name (default: profile default_drive_id, else\n                     your private drive)\n  --parent <folder>  destination folder id or /path (default: root)\n  -h, --help         display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+      ["--parent <folder>", "destination folder id or /path (default: root)", false, null]
+     ],
+     "args": [
+      [
+       "localPath",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "update",
+     "help": "Usage: dooray drive update [options] <file> <localPath>\n\nupload a new version of an existing file\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null]
+     ],
+     "args": [
+      [
+       "file",
+       true,
+       false
+      ],
+      [
+       "localPath",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "mkdir",
+     "help": "Usage: dooray drive mkdir [options] <name>\n\ncreate a folder\n\nOptions:\n  --drive <drive>    drive id or name (default: profile default_drive_id, else\n                     your private drive)\n  --parent <folder>  parent folder id or /path (default: root)\n  -h, --help         display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+      ["--parent <folder>", "parent folder id or /path (default: root)", false, null]
+     ],
+     "args": [
+      [
+       "name",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "rename",
+     "help": "Usage: dooray drive rename [options] <file> <newName>\n\nrename a file or folder\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null]
+     ],
+     "args": [
+      [
+       "file",
+       true,
+       false
+      ],
+      [
+       "newName",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "mv",
+     "help": "Usage: dooray drive mv [options] <file> <destFolder>\n\nmove a file or folder into another folder\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null]
+     ],
+     "args": [
+      [
+       "file",
+       true,
+       false
+      ],
+      [
+       "destFolder",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "cp",
+     "help": "Usage: dooray drive cp [options] <file> <destFolder>\n\ncopy a file into a folder (destFolder is an id when --to-drive is another drive)\n\nOptions:\n  --drive <drive>     drive id or name (default: profile default_drive_id, else\n                      your private drive)\n  --to-drive <drive>  destination drive id or name (default: same drive)\n  -h, --help          display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+      ["--to-drive <drive>", "destination drive id or name (default: same drive)", false, null]
+     ],
+     "args": [
+      [
+       "file",
+       true,
+       false
+      ],
+      [
+       "destFolder",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "rm",
+     "help": "Usage: dooray drive rm [options] <file>\n\nmove a file or folder to the trash (--permanent deletes a file already in the\ntrash)\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  --permanent      delete permanently (file must be in the trash)\n  -y, --yes        do not ask for confirmation\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+      ["--permanent", "delete permanently (file must be in the trash)", false, null],
+      ["-y, --yes", "do not ask for confirmation", false, null]
+     ],
+     "args": [
+      [
+       "file",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "link",
+     "help": "Usage: dooray drive link [options] [command]\n\nshared links of a file\n\nOptions:\n  -h, --help                        display help for command\n\nCommands:\n  list [options] <file>\n  get [options] <file> <linkId>\n  create [options] <file>\n  update [options] <file> <linkId>\n  delete [options] <file> <linkId>\n  help [command]                    display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray drive link list [options] <file>\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  --expired        show expired links instead of valid ones\n  -h, --help       display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+        ["--expired", "show expired links instead of valid ones", false, null]
+       ],
+       "args": [
+        [
+         "file",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray drive link get [options] <file> <linkId>\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  -h, --help       display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null]
+       ],
+       "args": [
+        [
+         "file",
+         true,
+         false
+        ],
+        [
+         "linkId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "create",
+       "help": "Usage: dooray drive link create [options] <file>\n\nOptions:\n  --drive <drive>   drive id or name (default: profile default_drive_id, else\n                    your private drive)\n  --scope <scope>   member|memberAndGuest|memberAndGuestAndExternal\n  --expires <date>  expiry: YYYY-MM-DD (end of that day, KST) or ISO-8601\n  -h, --help        display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+        ["--scope <scope>", "member|memberAndGuest|memberAndGuestAndExternal", true, null],
+        ["--expires <date>", "expiry: YYYY-MM-DD (end of that day, KST) or ISO-8601", true, null]
+       ],
+       "args": [
+        [
+         "file",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "update",
+       "help": "Usage: dooray drive link update [options] <file> <linkId>\n\nOptions:\n  --drive <drive>   drive id or name (default: profile default_drive_id, else\n                    your private drive)\n  --scope <scope>   member|memberAndGuest|memberAndGuestAndExternal\n  --expires <date>  expiry: YYYY-MM-DD or ISO-8601\n  -h, --help        display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+        ["--scope <scope>", "member|memberAndGuest|memberAndGuestAndExternal", false, null],
+        ["--expires <date>", "expiry: YYYY-MM-DD or ISO-8601", false, null]
+       ],
+       "args": [
+        [
+         "file",
+         true,
+         false
+        ],
+        [
+         "linkId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "delete",
+       "help": "Usage: dooray drive link delete [options] <file> <linkId>\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  -y, --yes        do not ask for confirmation\n  -h, --help       display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "file",
+         true,
+         false
+        ],
+        [
+         "linkId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "changes",
+     "help": "Usage: dooray drive changes [options]\n\nlist changes in the drive since a revision (v2 changes API)\n\nOptions:\n  --drive <drive>     drive id or name (default: profile default_drive_id, else\n                      your private drive)\n  --since <revision>  latest revision already seen (default 0)\n  --file-id <id>      continue after this file within --since\n  --size <n>          max entries (server default 20, max 200)\n  -h, --help          display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+      ["--since <revision>", "latest revision already seen (default 0)", false, null],
+      ["--file-id <id>", "continue after this file within --since", false, null],
+      ["--size <n>", "max entries (server default 20, max 200)", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "pull",
+     "help": "Usage: dooray drive pull [options] <remoteFolder> <localDir>\n\nmirror a remote folder (id or /path) into a local directory\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  --delete         remove local files that are absent remotely\n  --dry-run        report planned actions without transferring\n  --force          re-download even when sizes match\n  -y, --yes        do not ask before --delete\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+      ["--delete", "remove local files that are absent remotely", false, null],
+      ["--dry-run", "report planned actions without transferring", false, null],
+      ["--force", "re-download even when sizes match", false, null],
+      ["-y, --yes", "do not ask before --delete", false, null]
+     ],
+     "args": [
+      [
+       "remoteFolder",
+       true,
+       false
+      ],
+      [
+       "localDir",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "push",
+     "help": "Usage: dooray drive push [options] <localDir> <remoteFolder>\n\nmirror a local directory (recursively, dot-files skipped) into a remote folder\n\nOptions:\n  --drive <drive>  drive id or name (default: profile default_drive_id, else\n                   your private drive)\n  --delete         move remote files/folders absent locally to the trash\n  --dry-run        report planned actions without transferring\n  --force          re-upload even when sizes match\n  -y, --yes        do not ask before --delete\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--drive <drive>", "drive id or name (default: profile default_drive_id, else your private drive)", false, null],
+      ["--delete", "move remote files/folders absent locally to the trash", false, null],
+      ["--dry-run", "report planned actions without transferring", false, null],
+      ["--force", "re-upload even when sizes match", false, null],
+      ["-y, --yes", "do not ask before --delete", false, null]
+     ],
+     "args": [
+      [
+       "localDir",
+       true,
+       false
+      ],
+      [
+       "remoteFolder",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "calendar",
+   "help": "Usage: dooray calendar [options] [command]\n\ncalendars, events, sharing and busy hours\n\nOptions:\n  -h, --help                    display help for command\n\nCommands:\n  list                          list calendars\n  get <calendar>                show a calendar (id or name), including its\n                                members\n  create [options] <name>       create a private calendar, or a subscription\n                                calendar with --subscription-url\n  delete [options] <calendar>   delete a calendar\n  members [options] <calendar>  show sharing members, or replace them all with\n                                --member/--group\n  busy [options] <members...>   busy hours of up to 20 members (range under 7\n                                days; default: next 24h)\n  event                         calendar events\n  help [command]                display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "list",
+     "help": "Usage: dooray calendar list [options]\n\nlist calendars\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "get",
+     "help": "Usage: dooray calendar get [options] <calendar>\n\nshow a calendar (id or name), including its members\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "calendar",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "create",
+     "help": "Usage: dooray calendar create [options] <name>\n\ncreate a private calendar, or a subscription calendar with --subscription-url\n\nOptions:\n  --color <hex>             your color for it, e.g. ff0000\n  --subscription-url <url>  iCal URL to subscribe to\n  -h, --help                display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--color <hex>", "your color for it, e.g. ff0000", false, null],
+      ["--subscription-url <url>", "iCal URL to subscribe to", false, null]
+     ],
+     "args": [
+      [
+       "name",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "delete",
+     "help": "Usage: dooray calendar delete [options] <calendar>\n\ndelete a calendar\n\nOptions:\n  -y, --yes   do not ask for confirmation\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["-y, --yes", "do not ask for confirmation", false, null]
+     ],
+     "args": [
+      [
+       "calendar",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "members",
+     "help": "Usage: dooray calendar members [options] <calendar>\n\nshow sharing members, or replace them all with --member/--group\n\nOptions:\n  --member <who=role>   member (id, name, email, me) =\n                        delegatee|all|read_write|view|opaque_view (repeatable)\n  --group <email=role>  mailing list address = role (repeatable)\n  -y, --yes             do not ask before replacing the member list\n  -h, --help            display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--member <who=role>", "member (id, name, email, me) = delegatee|all|read_write|view|opaque_view (repeatable)", false, null],
+      ["--group <email=role>", "mailing list address = role (repeatable)", false, null],
+      ["-y, --yes", "do not ask before replacing the member list", false, null]
+     ],
+     "args": [
+      [
+       "calendar",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "busy",
+     "help": "Usage: dooray calendar busy [options] <members...>\n\nbusy hours of up to 20 members (range under 7 days; default: next 24h)\n\nOptions:\n  --from <time>  range start (default now)\n  --to <time>    range end (date-only = through that day)\n  -h, --help     display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--from <time>", "range start (default now)", false, null],
+      ["--to <time>", "range end (date-only = through that day)", false, null]
+     ],
+     "args": [
+      [
+       "members",
+       true,
+       true
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "event",
+     "help": "Usage: dooray calendar event [options] [command]\n\ncalendar events\n\nOptions:\n  -h, --help                  display help for command\n\nCommands:\n  list [options]              list events (default: now .. +7 days; long ranges\n                              are fetched in 50-day windows)\n  get [options] <eventId>     show an event\n  create [options]            create an event (default calendar unless\n                              --calendar)\n  update [options] <eventId>  update an event (only the given fields)\n  delete [options] <eventId>  delete an event (recurring: --delete-type\n                              this|wholeFromThis|whole)\n  help [command]              display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray calendar event list [options]\n\nlist events (default: now .. +7 days; long ranges are fetched in 50-day windows)\n\nOptions:\n  --calendar <calendar>  calendar id or name (repeatable or comma separated)\n  --from <time>          range start\n  --to <time>            range end (date-only = through that day)\n  --post-type <type>     toMe|toCcMe|fromToCcMe\n  --category <category>  general|post|milestone\n  -h, --help             display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--calendar <calendar>", "calendar id or name (repeatable or comma separated)", false, null],
+        ["--from <time>", "range start", false, null],
+        ["--to <time>", "range end (date-only = through that day)", false, null],
+        ["--post-type <type>", "toMe|toCcMe|fromToCcMe", false, null],
+        ["--category <category>", "general|post|milestone", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray calendar event get [options] <eventId>\n\nshow an event\n\nOptions:\n  --calendar <calendar>  calendar id or name\n  -h, --help             display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--calendar <calendar>", "calendar id or name", true, null]
+       ],
+       "args": [
+        [
+         "eventId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "create",
+       "help": "Usage: dooray calendar event create [options]\n\ncreate an event (default calendar unless --calendar)\n\nOptions:\n  --calendar <calendar>     calendar id or name\n  --subject <text>          event subject\n  --from <time>             start: YYYY-MM-DD, \"YYYY-MM-DD HH:MM\" (KST) or\n                            ISO-8601\n  --to <time>               end (same formats)\n  --body <html>             event body (HTML)\n  --location <text>         location\n  --whole-day               whole-day event\n  --attendee <who>          attendee: member id, name, email or 'me'\n                            (repeatable)\n  --cc <who>                optional attendee (repeatable)\n  --email-attendee <email>  external attendee by email (repeatable)\n  --alarm <minutes>         mail alarm n minutes before (repeatable)\n  --private                 hide details from others (class=private)\n  --free                    show as free instead of busy\n  --repeat <frequency>      repeat: daily|weekly|monthly|yearly\n  --interval <n>            repeat every n periods (default 1)\n  --until <date>            last repetition (YYYY-MM-DD or ISO-8601)\n  --byday <days>            e.g. MO,WE or 1MO / -1FR\n  --bymonthday <days>       1-31, comma separated\n  --bymonth <months>        1-12, comma separated\n  -h, --help                display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--calendar <calendar>", "calendar id or name", false, null],
+        ["--subject <text>", "event subject", false, null],
+        ["--from <time>", "start: YYYY-MM-DD, \"YYYY-MM-DD HH:MM\" (KST) or ISO-8601", false, null],
+        ["--to <time>", "end (same formats)", false, null],
+        ["--body <html>", "event body (HTML)", false, null],
+        ["--location <text>", "location", false, null],
+        ["--whole-day", "whole-day event", false, null],
+        ["--attendee <who>", "attendee: member id, name, email or 'me' (repeatable)", false, null],
+        ["--cc <who>", "optional attendee (repeatable)", false, null],
+        ["--email-attendee <email>", "external attendee by email (repeatable)", false, null],
+        ["--alarm <minutes>", "mail alarm n minutes before (repeatable)", false, null],
+        ["--private", "hide details from others (class=private)", false, null],
+        ["--free", "show as free instead of busy", false, null],
+        ["--repeat <frequency>", "repeat: daily|weekly|monthly|yearly", false, null],
+        ["--interval <n>", "repeat every n periods (default 1)", false, null],
+        ["--until <date>", "last repetition (YYYY-MM-DD or ISO-8601)", false, null],
+        ["--byday <days>", "e.g. MO,WE or 1MO / -1FR", false, null],
+        ["--bymonthday <days>", "1-31, comma separated", false, null],
+        ["--bymonth <months>", "1-12, comma separated", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "update",
+       "help": "Usage: dooray calendar event update [options] <eventId>\n\nupdate an event (only the given fields)\n\nOptions:\n  --calendar <calendar>     calendar id or name\n  --subject <text>          event subject\n  --from <time>             start: YYYY-MM-DD, \"YYYY-MM-DD HH:MM\" (KST) or\n                            ISO-8601\n  --to <time>               end (same formats)\n  --body <html>             event body (HTML)\n  --location <text>         location\n  --whole-day               whole-day event\n  --attendee <who>          attendee: member id, name, email or 'me'\n                            (repeatable)\n  --cc <who>                optional attendee (repeatable)\n  --email-attendee <email>  external attendee by email (repeatable)\n  --alarm <minutes>         mail alarm n minutes before (repeatable)\n  --private                 hide details from others (class=private)\n  --free                    show as free instead of busy\n  --repeat <frequency>      repeat: daily|weekly|monthly|yearly\n  --interval <n>            repeat every n periods (default 1)\n  --until <date>            last repetition (YYYY-MM-DD or ISO-8601)\n  --byday <days>            e.g. MO,WE or 1MO / -1FR\n  --bymonthday <days>       1-31, comma separated\n  --bymonth <months>        1-12, comma separated\n  -h, --help                display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--calendar <calendar>", "calendar id or name", false, null],
+        ["--subject <text>", "event subject", false, null],
+        ["--from <time>", "start: YYYY-MM-DD, \"YYYY-MM-DD HH:MM\" (KST) or ISO-8601", false, null],
+        ["--to <time>", "end (same formats)", false, null],
+        ["--body <html>", "event body (HTML)", false, null],
+        ["--location <text>", "location", false, null],
+        ["--whole-day", "whole-day event", false, null],
+        ["--attendee <who>", "attendee: member id, name, email or 'me' (repeatable)", false, null],
+        ["--cc <who>", "optional attendee (repeatable)", false, null],
+        ["--email-attendee <email>", "external attendee by email (repeatable)", false, null],
+        ["--alarm <minutes>", "mail alarm n minutes before (repeatable)", false, null],
+        ["--private", "hide details from others (class=private)", false, null],
+        ["--free", "show as free instead of busy", false, null],
+        ["--repeat <frequency>", "repeat: daily|weekly|monthly|yearly", false, null],
+        ["--interval <n>", "repeat every n periods (default 1)", false, null],
+        ["--until <date>", "last repetition (YYYY-MM-DD or ISO-8601)", false, null],
+        ["--byday <days>", "e.g. MO,WE or 1MO / -1FR", false, null],
+        ["--bymonthday <days>", "1-31, comma separated", false, null],
+        ["--bymonth <months>", "1-12, comma separated", false, null]
+       ],
+       "args": [
+        [
+         "eventId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "delete",
+       "help": "Usage: dooray calendar event delete [options] <eventId>\n\ndelete an event (recurring: --delete-type this|wholeFromThis|whole)\n\nOptions:\n  --calendar <calendar>  calendar id or name\n  --delete-type <type>   this|wholeFromThis|whole (default: \"this\")\n  -y, --yes              do not ask for confirmation\n  -h, --help             display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--calendar <calendar>", "calendar id or name", true, null],
+        ["--delete-type <type>", "this|wholeFromThis|whole", false, "this"],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "eventId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reservation",
+   "help": "Usage: dooray reservation [options] [command]\n\nresource (room, equipment, vehicle) reservations\n\nOptions:\n  -h, --help                        display help for command\n\nCommands:\n  resource                          resources and resource categories\n  list [options]                    list reservations (default: now .. +7 days)\n  get <reservationId>               show a reservation (recurring occurrence:\n                                    <id>-<yyyyMMddTHHmmssZ>)\n  create [options]                  reserve a resource\n  update [options] <reservationId>  update a reservation (only the given fields)\n  cancel [options] <reservationId>  cancel a reservation\n  help [command]                    display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "resource",
+     "help": "Usage: dooray reservation resource [options] [command]\n\nresources and resource categories\n\nOptions:\n  -h, --help            display help for command\n\nCommands:\n  list                  list resource categories (as in the Go CLI)\n  reservable [options]  resources you may reserve\n  all [options]         every resource in use (reservation managers only)\n  get <resourceId>      show a resource\n  help [command]        display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray reservation resource list [options]\n\nlist resource categories (as in the Go CLI)\n\nOptions:\n  -h, --help  display help for command\n",
+       "aliases": [],
+       "opts": [],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "reservable",
+       "help": "Usage: dooray reservation resource reservable [options]\n\nresources you may reserve\n\nOptions:\n  --category <category>  category id or name\n  -h, --help             display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--category <category>", "category id or name", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "all",
+       "help": "Usage: dooray reservation resource all [options]\n\nevery resource in use (reservation managers only)\n\nOptions:\n  --category <category>  category id or name\n  -h, --help             display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--category <category>", "category id or name", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray reservation resource get [options] <resourceId>\n\nshow a resource\n\nOptions:\n  -h, --help  display help for command\n",
+       "aliases": [],
+       "opts": [],
+       "args": [
+        [
+         "resourceId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "list",
+     "help": "Usage: dooray reservation list [options]\n\nlist reservations (default: now .. +7 days)\n\nOptions:\n  --resource <id>  resource id(s), repeatable or comma separated (default: all)\n  --from <time>    range start\n  --to <time>      range end (date-only = through that day)\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--resource <id>", "resource id(s), repeatable or comma separated (default: all)", false, null],
+      ["--from <time>", "range start", false, null],
+      ["--to <time>", "range end (date-only = through that day)", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "get",
+     "help": "Usage: dooray reservation get [options] <reservationId>\n\nshow a reservation (recurring occurrence: <id>-<yyyyMMddTHHmmssZ>)\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "reservationId",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "create",
+     "help": "Usage: dooray reservation create [options]\n\nreserve a resource\n\nOptions:\n  --resource <id>       resource id\n  --subject <text>      subject\n  --from <time>         start: YYYY-MM-DD, \"YYYY-MM-DD HH:MM\" (KST) or ISO-8601\n  --to <time>           end (same formats)\n  --whole-day           whole-day reservation\n  --class <class>       visibility: public|private\n  --alarm <minutes>     mail alarm n minutes before (repeatable)\n  --repeat <frequency>  repeat: daily|weekly|monthly|yearly\n  --interval <n>        repeat every n periods (default 1)\n  --until <date>        last repetition (YYYY-MM-DD or ISO-8601)\n  --byday <days>        e.g. MO,WE or 1MO / -1FR\n  --bymonthday <days>   1-31, comma separated\n  --bymonth <months>    1-12, comma separated\n  -h, --help            display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--resource <id>", "resource id", true, null],
+      ["--subject <text>", "subject", false, null],
+      ["--from <time>", "start: YYYY-MM-DD, \"YYYY-MM-DD HH:MM\" (KST) or ISO-8601", false, null],
+      ["--to <time>", "end (same formats)", false, null],
+      ["--whole-day", "whole-day reservation", false, null],
+      ["--class <class>", "visibility: public|private", false, null],
+      ["--alarm <minutes>", "mail alarm n minutes before (repeatable)", false, null],
+      ["--repeat <frequency>", "repeat: daily|weekly|monthly|yearly", false, null],
+      ["--interval <n>", "repeat every n periods (default 1)", false, null],
+      ["--until <date>", "last repetition (YYYY-MM-DD or ISO-8601)", false, null],
+      ["--byday <days>", "e.g. MO,WE or 1MO / -1FR", false, null],
+      ["--bymonthday <days>", "1-31, comma separated", false, null],
+      ["--bymonth <months>", "1-12, comma separated", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "update",
+     "help": "Usage: dooray reservation update [options] <reservationId>\n\nupdate a reservation (only the given fields)\n\nOptions:\n  --update-type <type>  recurring: whole|this|wholeFromThis (a --repeat change\n                        needs whole)\n  --subject <text>      subject\n  --from <time>         start: YYYY-MM-DD, \"YYYY-MM-DD HH:MM\" (KST) or ISO-8601\n  --to <time>           end (same formats)\n  --whole-day           whole-day reservation\n  --class <class>       visibility: public|private\n  --alarm <minutes>     mail alarm n minutes before (repeatable)\n  --repeat <frequency>  repeat: daily|weekly|monthly|yearly\n  --interval <n>        repeat every n periods (default 1)\n  --until <date>        last repetition (YYYY-MM-DD or ISO-8601)\n  --byday <days>        e.g. MO,WE or 1MO / -1FR\n  --bymonthday <days>   1-31, comma separated\n  --bymonth <months>    1-12, comma separated\n  -h, --help            display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--update-type <type>", "recurring: whole|this|wholeFromThis (a --repeat change needs whole)", false, null],
+      ["--subject <text>", "subject", false, null],
+      ["--from <time>", "start: YYYY-MM-DD, \"YYYY-MM-DD HH:MM\" (KST) or ISO-8601", false, null],
+      ["--to <time>", "end (same formats)", false, null],
+      ["--whole-day", "whole-day reservation", false, null],
+      ["--class <class>", "visibility: public|private", false, null],
+      ["--alarm <minutes>", "mail alarm n minutes before (repeatable)", false, null],
+      ["--repeat <frequency>", "repeat: daily|weekly|monthly|yearly", false, null],
+      ["--interval <n>", "repeat every n periods (default 1)", false, null],
+      ["--until <date>", "last repetition (YYYY-MM-DD or ISO-8601)", false, null],
+      ["--byday <days>", "e.g. MO,WE or 1MO / -1FR", false, null],
+      ["--bymonthday <days>", "1-31, comma separated", false, null],
+      ["--bymonth <months>", "1-12, comma separated", false, null]
+     ],
+     "args": [
+      [
+       "reservationId",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "cancel",
+     "help": "Usage: dooray reservation cancel [options] <reservationId>\n\ncancel a reservation\n\nOptions:\n  --delete-type <type>  recurring: this|wholeFromThis|whole (empty for a single\n                        reservation)\n  -y, --yes             do not ask for confirmation\n  -h, --help            display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--delete-type <type>", "recurring: this|wholeFromThis|whole (empty for a single reservation)", false, null],
+      ["-y, --yes", "do not ask for confirmation", false, null]
+     ],
+     "args": [
+      [
+       "reservationId",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "member",
+   "help": "Usage: dooray member [options] [command]\n\norganization members\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  list [options]  search members (Dooray has no 'list everyone': one filter is\n                  required)\n  get <member>    show a member: id, me, name or email\n  help [command]  display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "list",
+     "help": "Usage: dooray member list [options]\n\nsearch members (Dooray has no 'list everyone': one filter is required)\n\nOptions:\n  --search <name>     name\n  --user-code <code>  user code (ID)\n  --email <address>   external email address\n  -h, --help          display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--search <name>", "name", false, null],
+      ["--user-code <code>", "user code (ID)", false, null],
+      ["--email <address>", "external email address", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "get",
+     "help": "Usage: dooray member get [options] <member>\n\nshow a member: id, me, name or email\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "member",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "project",
+   "help": "Usage: dooray project [options] [command]\n\nprojects, milestones, workflows, tags, members, templates, hooks\n\nOptions:\n  -h, --help                  display help for command\n\nCommands:\n  list [options]              list your projects\n  get <project>               show a project (code or id)\n  create [options]            create a project\n  update [options] <project>  change code/description/category (project admins;\n                              not while archived)\n  archive <project>           archive a project (project admins)\n  activate <project>          bring an archived project back into use\n  categories                  project categories (managed by the tenant admin)\n  is-creatable <code>         check whether a project code is available\n  milestone                   milestones (단계)\n  workflow                    post workflows (업무 상태)\n  tag                         tags and tag groups\n  member                      project members\n  member-group                project member groups\n  template                    post templates\n  hook                        project webhooks (the API has no list/delete)\n  wiki-hook                   webhooks for the project's wiki\n  email                       project email addresses\n  help [command]              display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "list",
+     "help": "Usage: dooray project list [options]\n\nlist your projects\n\nOptions:\n  --search <text>  code contains (case-insensitive)\n  --type <type>    public (default) | private\n  --scope <scope>  for public type: private|public\n  --state <state>  active|archived\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--search <text>", "code contains (case-insensitive)", false, null],
+      ["--type <type>", "public (default) | private", false, null],
+      ["--scope <scope>", "for public type: private|public", false, null],
+      ["--state <state>", "active|archived", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "get",
+     "help": "Usage: dooray project get [options] <project>\n\nshow a project (code or id)\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "project",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "create",
+     "help": "Usage: dooray project create [options]\n\ncreate a project\n\nOptions:\n  --code <code>         project name (3-30 chars)\n  --description <text>  description\n  --scope <scope>       private|public (default: \"private\")\n  --category <id>       project category id (see project categories)\n  -h, --help            display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--code <code>", "project name (3-30 chars)", true, null],
+      ["--description <text>", "description", false, null],
+      ["--scope <scope>", "private|public", false, "private"],
+      ["--category <id>", "project category id (see project categories)", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "update",
+     "help": "Usage: dooray project update [options] <project>\n\nchange code/description/category (project admins; not while archived)\n\nOptions:\n  --code <code>         new project name\n  --description <text>  new description\n  --category <id>       project category id\n  -h, --help            display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--code <code>", "new project name", false, null],
+      ["--description <text>", "new description", false, null],
+      ["--category <id>", "project category id", false, null]
+     ],
+     "args": [
+      [
+       "project",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "archive",
+     "help": "Usage: dooray project archive [options] <project>\n\narchive a project (project admins)\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "project",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "activate",
+     "help": "Usage: dooray project activate [options] <project>\n\nbring an archived project back into use\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "project",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "categories",
+     "help": "Usage: dooray project categories [options]\n\nproject categories (managed by the tenant admin)\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "is-creatable",
+     "help": "Usage: dooray project is-creatable [options] <code>\n\ncheck whether a project code is available\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "code",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "milestone",
+     "help": "Usage: dooray project milestone [options] [command]\n\nmilestones (단계)\n\nOptions:\n  -h, --help             display help for command\n\nCommands:\n  list [options]\n  get [options] <id>\n  create [options]\n  update [options] <id>\n  delete [options] <id>\n  help [command]         display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray project milestone list [options]\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray project milestone get [options] <id>\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [
+        [
+         "id",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "create",
+       "help": "Usage: dooray project milestone create [options]\n\nOptions:\n  --project <project>  project code or id\n  --name <name>        milestone name\n  --started-at <date>  start date (YYYY-MM-DD)\n  --ended-at <date>    end date (YYYY-MM-DD)\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--name <name>", "milestone name", true, null],
+        ["--started-at <date>", "start date (YYYY-MM-DD)", false, null],
+        ["--ended-at <date>", "end date (YYYY-MM-DD)", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "update",
+       "help": "Usage: dooray project milestone update [options] <id>\n\nOptions:\n  --project <project>  project code or id\n  --name <name>        milestone name\n  --status <status>    open|closed\n  --started-at <date>  start date (YYYY-MM-DD)\n  --ended-at <date>    end date (YYYY-MM-DD)\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--name <name>", "milestone name", false, null],
+        ["--status <status>", "open|closed", false, null],
+        ["--started-at <date>", "start date (YYYY-MM-DD)", false, null],
+        ["--ended-at <date>", "end date (YYYY-MM-DD)", false, null]
+       ],
+       "args": [
+        [
+         "id",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "delete",
+       "help": "Usage: dooray project milestone delete [options] <id>\n\nOptions:\n  --project <project>  project code or id\n  -y, --yes            do not ask for confirmation\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "id",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "workflow",
+     "help": "Usage: dooray project workflow [options] [command]\n\npost workflows (업무 상태)\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]\n  create [options]\n  update [options] <workflow>\n  delete [options] <workflow>\n  help [command]               display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray project workflow list [options]\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "create",
+       "help": "Usage: dooray project workflow create [options]\n\nOptions:\n  --project <project>  project code or id\n  --name <name>        workflow name\n  --class <class>      backlog|registered|working|closed\n  --order <n>          sort order\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--name <name>", "workflow name", true, null],
+        ["--class <class>", "backlog|registered|working|closed", true, null],
+        ["--order <n>", "sort order", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "update",
+       "help": "Usage: dooray project workflow update [options] <workflow>\n\nOptions:\n  --project <project>  project code or id\n  --name <name>        workflow name\n  --class <class>      backlog|registered|working|closed\n  --order <n>          sort order\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--name <name>", "workflow name", false, null],
+        ["--class <class>", "backlog|registered|working|closed", false, null],
+        ["--order <n>", "sort order", false, null]
+       ],
+       "args": [
+        [
+         "workflow",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "delete",
+       "help": "Usage: dooray project workflow delete [options] <workflow>\n\nOptions:\n  --project <project>   project code or id\n  --move-to <workflow>  workflow that receives the posts of the deleted one\n  -y, --yes             do not ask for confirmation\n  -h, --help            display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--move-to <workflow>", "workflow that receives the posts of the deleted one", true, null],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "workflow",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "tag",
+     "help": "Usage: dooray project tag [options] [command]\n\ntags and tag groups\n\nOptions:\n  -h, --help               display help for command\n\nCommands:\n  list [options]\n  get [options] <tag>\n  create [options]\n  group [options] <group>  tag group rules: --mandatory / --select-one (use\n                           --no-… to turn off)\n  help [command]           display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray project tag list [options]\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray project tag get [options] <tag>\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [
+        [
+         "tag",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "create",
+       "help": "Usage: dooray project tag create [options]\n\nOptions:\n  --project <project>  project code or id\n  --name <name>        tag name; \"group:name\" puts it in a tag group\n  --color <hex>        color, e.g. FFFFFF\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--name <name>", "tag name; \"group:name\" puts it in a tag group", true, null],
+        ["--color <hex>", "color, e.g. FFFFFF", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "group",
+       "help": "Usage: dooray project tag group [options] <group>\n\ntag group rules: --mandatory / --select-one (use --no-… to turn off)\n\nOptions:\n  --project <project>  project code or id\n  --mandatory          a post must have a tag from this group\n  --no-mandatory       not mandatory\n  --select-one         at most one tag from this group\n  --no-select-one      allow several\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--mandatory", "a post must have a tag from this group", false, null],
+        ["--no-mandatory", "not mandatory", false, null],
+        ["--select-one", "at most one tag from this group", false, null],
+        ["--no-select-one", "allow several", false, null]
+       ],
+       "args": [
+        [
+         "group",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "member",
+     "help": "Usage: dooray project member [options] [command]\n\nproject members\n\nOptions:\n  -h, --help                 display help for command\n\nCommands:\n  list [options]\n  get [options] <member>\n  add [options] <member>\n  remove [options] <member>\n  help [command]             display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray project member list [options]\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray project member get [options] <member>\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [
+        [
+         "member",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "add",
+       "help": "Usage: dooray project member add [options] <member>\n\nOptions:\n  --project <project>  project code or id\n  --role <role>        member|admin (default: \"member\")\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--role <role>", "member|admin", false, "member"]
+       ],
+       "args": [
+        [
+         "member",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "remove",
+       "help": "Usage: dooray project member remove [options] <member>\n\nOptions:\n  --project <project>  project code or id\n  -y, --yes            do not ask for confirmation\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "member",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "member-group",
+     "help": "Usage: dooray project member-group [options] [command]\n\nproject member groups\n\nOptions:\n  -h, --help             display help for command\n\nCommands:\n  list [options]\n  get [options] <group>\n  help [command]         display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray project member-group list [options]\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray project member-group get [options] <group>\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [
+        [
+         "group",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "template",
+     "help": "Usage: dooray project template [options] [command]\n\npost templates\n\nOptions:\n  -h, --help                   display help for command\n\nCommands:\n  list [options]\n  get [options] <template>\n  create [options]\n  update [options] <template>\n  delete [options] <template>\n  help [command]               display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray project template list [options]\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray project template get [options] <template>\n\nOptions:\n  --project <project>  project code or id\n  --no-interpolation   keep macros like ${year} as written\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--no-interpolation", "keep macros like ${year} as written", false, null]
+       ],
+       "args": [
+        [
+         "template",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "create",
+       "help": "Usage: dooray project template create [options]\n\nOptions:\n  --project <project>  project code or id\n  --body-json <json>   full template object as JSON (or @file.json)\n  --name <name>        template name\n  --subject <text>     post subject\n  --body <markdown>    post body\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--body-json <json>", "full template object as JSON (or @file.json)", false, null],
+        ["--name <name>", "template name", false, null],
+        ["--subject <text>", "post subject", false, null],
+        ["--body <markdown>", "post body", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "update",
+       "help": "Usage: dooray project template update [options] <template>\n\nOptions:\n  --project <project>  project code or id\n  --body-json <json>   full template object as JSON (or @file.json)\n  --name <name>        template name\n  --subject <text>     post subject\n  --body <markdown>    post body\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--body-json <json>", "full template object as JSON (or @file.json)", false, null],
+        ["--name <name>", "template name", false, null],
+        ["--subject <text>", "post subject", false, null],
+        ["--body <markdown>", "post body", false, null]
+       ],
+       "args": [
+        [
+         "template",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "delete",
+       "help": "Usage: dooray project template delete [options] <template>\n\nOptions:\n  --project <project>  project code or id\n  -y, --yes            do not ask for confirmation\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "template",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "hook",
+     "help": "Usage: dooray project hook [options] [command]\n\nproject webhooks (the API has no list/delete)\n\nOptions:\n  -h, --help        display help for command\n\nCommands:\n  create [options]\n  help [command]    display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "create",
+       "help": "Usage: dooray project hook create [options]\n\nOptions:\n  --project <project>  project code or id\n  --url <url>          receiver URL\n  --type <type>        task|project (default: \"task\")\n  --event <event>      event to send, e.g. postCreated (repeatable)\n  --include-body       include the post/comment body in the payload\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--url <url>", "receiver URL", true, null],
+        ["--type <type>", "task|project", false, "task"],
+        ["--event <event>", "event to send, e.g. postCreated (repeatable)", false, null],
+        ["--include-body", "include the post/comment body in the payload", false, null]
+       ],
+       "args": [],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "wiki-hook",
+     "help": "Usage: dooray project wiki-hook [options] [command]\n\nwebhooks for the project's wiki\n\nOptions:\n  -h, --help        display help for command\n\nCommands:\n  create [options]\n  help [command]    display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "create",
+       "help": "Usage: dooray project wiki-hook create [options]\n\nOptions:\n  --project <project>    project code or id\n  --url <url>            https receiver URL\n  --event <event>        pageCreated, pageUpdated, ... (repeatable)\n  --message-type <type>  dooray|slack (default: \"dooray\")\n  --disabled             create it disabled\n  -h, --help             display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--url <url>", "https receiver URL", true, null],
+        ["--event <event>", "pageCreated, pageUpdated, ... (repeatable)", false, null],
+        ["--message-type <type>", "dooray|slack", false, "dooray"],
+        ["--disabled", "create it disabled", false, null]
+       ],
+       "args": [],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "email",
+     "help": "Usage: dooray project email [options] [command]\n\nproject email addresses\n\nOptions:\n  -h, --help          display help for command\n\nCommands:\n  create [options]\n  get [options] <id>\n  help [command]      display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "create",
+       "help": "Usage: dooray project email create [options]\n\nOptions:\n  --project <project>  project code or id\n  --email <address>    address the project receives mail at\n  --name <name>        display name\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null],
+        ["--email <address>", "address the project receives mail at", true, null],
+        ["--name <name>", "display name", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray project email get [options] <id>\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id", true, null]
+       ],
+       "args": [
+        [
+         "id",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "post",
+   "help": "Usage: dooray post|task [options] [command]\n\nproject posts (업무): list, search, create, update, replace, workflow, comments,\nfiles\n\nOptions:\n  -h, --help                                     display help for command\n\nCommands:\n  list [options] [project]                       list posts of a project (newest first)\n  search [options] <projectOrKeyword> [keyword]  search subjects: post search <project> <keyword>, or <keyword> --project <project>\n  get [options] <post>                           show a post (URL, id, project/number, or number with --project)\n  create [options] [project]                     create a post (or a draft with --draft)\n  update [options] <post>                        update a post; unspecified fields are kept\n  replace [options] <post>                       replace an exact piece of the body (keeps everything else)\n  done [options] <post>                          mark done (all assignees)\n  reopen [options] <post>                        move back to the first 'registered' workflow\n  workflow [options] <post> <workflow>           set the workflow (name, class or id); --member changes only that assignee's\n  move [options] <post>                          move a post to another project (milestone and tags are dropped)\n  parent [options] <post> <parentPost>           make <post> a child of <parentPost> (one level only)\n  comment                                        post comments\n  file                                           post attachments\n  help [command]                                 display help for command\n",
+   "aliases": [
+    "task"
+   ],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "list",
+     "help": "Usage: dooray post list [options] [project]\n\nlist posts of a project (newest first)\n\nOptions:\n  --project <project>      project code or id\n  --status <classes>       workflow class(es), comma separated:\n                           backlog|registered|working|closed\n  --workflow <workflow>    workflow name, class or id (repeatable)\n  --milestone <milestone>  milestone name or id (repeatable)\n  --tag <tag>              tag name or id (repeatable)\n  --to <who>               assignee: me, name, email or id (repeatable)\n  --assignee <who>         same as --to\n  --from <who>             author (repeatable)\n  --cc <who>               cc member (repeatable)\n  --unassigned             only posts without an assignee\n  --parent <post>          children of this post\n  --number <n>             post number\n  --subject <text>         subject contains\n  --created <range>        today | thisweek | prev-7d | 2026-10-01~2026-10-31 |\n                           2026-10-01~ | ~2026-10-31\n  --updated <range>        same forms as --created\n  --due <range>            same forms as --created\n  --order <order>          createdAt|-createdAt|postUpdatedAt|-postUpdatedAt|postDueAt|-postDueAt\n                           (default: \"-createdAt\")\n  -h, --help               display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--project <project>", "project code or id", false, null],
+      ["--status <classes>", "workflow class(es), comma separated: backlog|registered|working|closed", false, null],
+      ["--workflow <workflow>", "workflow name, class or id (repeatable)", false, null],
+      ["--milestone <milestone>", "milestone name or id (repeatable)", false, null],
+      ["--tag <tag>", "tag name or id (repeatable)", false, null],
+      ["--to <who>", "assignee: me, name, email or id (repeatable)", false, null],
+      ["--assignee <who>", "same as --to", false, null],
+      ["--from <who>", "author (repeatable)", false, null],
+      ["--cc <who>", "cc member (repeatable)", false, null],
+      ["--unassigned", "only posts without an assignee", false, null],
+      ["--parent <post>", "children of this post", false, null],
+      ["--number <n>", "post number", false, null],
+      ["--subject <text>", "subject contains", false, null],
+      ["--created <range>", "today | thisweek | prev-7d | 2026-10-01~2026-10-31 | 2026-10-01~ | ~2026-10-31", false, null],
+      ["--updated <range>", "same forms as --created", false, null],
+      ["--due <range>", "same forms as --created", false, null],
+      ["--order <order>", "createdAt|-createdAt|postUpdatedAt|-postUpdatedAt|postDueAt|-postDueAt", false, "-createdAt"]
+     ],
+     "args": [
+      [
+       "project",
+       false,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "search",
+     "help": "Usage: dooray post search [options] <projectOrKeyword> [keyword]\n\nsearch subjects: post search <project> <keyword>, or <keyword> --project\n<project>\n\nOptions:\n  --project <project>  project code or id\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--project <project>", "project code or id", false, null]
+     ],
+     "args": [
+      [
+       "projectOrKeyword",
+       true,
+       false
+      ],
+      [
+       "keyword",
+       false,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "get",
+     "help": "Usage: dooray post get [options] <post>\n\nshow a post (URL, id, project/number, or number with --project)\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--project <project>", "project code or id (for bare post numbers)", false, null]
+     ],
+     "args": [
+      [
+       "post",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "create",
+     "help": "Usage: dooray post create [options] [project]\n\ncreate a post (or a draft with --draft)\n\nOptions:\n  --subject <text>         subject\n  --title <text>           same as --subject\n  --body <text>            body text (\"-\" reads stdin)\n  --body-file <path>       body from a file (\"-\" = stdin)\n  --html                   body is HTML (default: markdown)\n  --to <who>               assignee: me, name, email or member id (repeatable)\n  --cc <who>               cc member (repeatable)\n  --to-group <group>       assignee member group code or id (repeatable)\n  --cc-group <group>       cc member group (repeatable)\n  --due <date>             due date (YYYY-MM-DD = end of that day, or ISO-8601)\n  --milestone <milestone>  milestone name or id\n  --tag <tag>              tag name, group:name or id (repeatable)\n  --priority <priority>    highest|high|normal|low|lowest|none\n  --mention <who>          prepend an @mention (markdown only, repeatable)\n  --link-task <post>       append a link to another post (markdown only,\n                           repeatable)\n  --dry-run                print the request body instead of sending it\n  --project <project>      project code or id\n  --parent <post>          make it a child of this post\n  --template <template>    start from a project template (name or id)\n  --workflow <workflow>    set this workflow after creating\n  --draft                  create a draft and print its URL instead of posting\n  -h, --help               display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--subject <text>", "subject", false, null],
+      ["--title <text>", "same as --subject", false, null],
+      ["--body <text>", "body text (\"-\" reads stdin)", false, null],
+      ["--body-file <path>", "body from a file (\"-\" = stdin)", false, null],
+      ["--html", "body is HTML (default: markdown)", false, null],
+      ["--to <who>", "assignee: me, name, email or member id (repeatable)", false, null],
+      ["--cc <who>", "cc member (repeatable)", false, null],
+      ["--to-group <group>", "assignee member group code or id (repeatable)", false, null],
+      ["--cc-group <group>", "cc member group (repeatable)", false, null],
+      ["--due <date>", "due date (YYYY-MM-DD = end of that day, or ISO-8601)", false, null],
+      ["--milestone <milestone>", "milestone name or id", false, null],
+      ["--tag <tag>", "tag name, group:name or id (repeatable)", false, null],
+      ["--priority <priority>", "highest|high|normal|low|lowest|none", false, null],
+      ["--mention <who>", "prepend an @mention (markdown only, repeatable)", false, null],
+      ["--link-task <post>", "append a link to another post (markdown only, repeatable)", false, null],
+      ["--dry-run", "print the request body instead of sending it", false, null],
+      ["--project <project>", "project code or id", false, null],
+      ["--parent <post>", "make it a child of this post", false, null],
+      ["--template <template>", "start from a project template (name or id)", false, null],
+      ["--workflow <workflow>", "set this workflow after creating", false, null],
+      ["--draft", "create a draft and print its URL instead of posting", false, null]
+     ],
+     "args": [
+      [
+       "project",
+       false,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "update",
+     "help": "Usage: dooray post update [options] <post>\n\nupdate a post; unspecified fields are kept\n\nOptions:\n  --subject <text>         subject\n  --title <text>           same as --subject\n  --body <text>            body text (\"-\" reads stdin)\n  --body-file <path>       body from a file (\"-\" = stdin)\n  --html                   body is HTML (default: markdown)\n  --to <who>               assignee: me, name, email or member id (repeatable)\n  --cc <who>               cc member (repeatable)\n  --to-group <group>       assignee member group code or id (repeatable)\n  --cc-group <group>       cc member group (repeatable)\n  --due <date>             due date (YYYY-MM-DD = end of that day, or ISO-8601)\n  --milestone <milestone>  milestone name or id\n  --tag <tag>              tag name, group:name or id (repeatable)\n  --priority <priority>    highest|high|normal|low|lowest|none\n  --mention <who>          prepend an @mention (markdown only, repeatable)\n  --link-task <post>       append a link to another post (markdown only,\n                           repeatable)\n  --dry-run                print the request body instead of sending it\n  --project <project>      project code or id (for bare post numbers)\n  --parent <post>          set the parent post\n  --editor                 edit the body in $EDITOR\n  -h, --help               display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--subject <text>", "subject", false, null],
+      ["--title <text>", "same as --subject", false, null],
+      ["--body <text>", "body text (\"-\" reads stdin)", false, null],
+      ["--body-file <path>", "body from a file (\"-\" = stdin)", false, null],
+      ["--html", "body is HTML (default: markdown)", false, null],
+      ["--to <who>", "assignee: me, name, email or member id (repeatable)", false, null],
+      ["--cc <who>", "cc member (repeatable)", false, null],
+      ["--to-group <group>", "assignee member group code or id (repeatable)", false, null],
+      ["--cc-group <group>", "cc member group (repeatable)", false, null],
+      ["--due <date>", "due date (YYYY-MM-DD = end of that day, or ISO-8601)", false, null],
+      ["--milestone <milestone>", "milestone name or id", false, null],
+      ["--tag <tag>", "tag name, group:name or id (repeatable)", false, null],
+      ["--priority <priority>", "highest|high|normal|low|lowest|none", false, null],
+      ["--mention <who>", "prepend an @mention (markdown only, repeatable)", false, null],
+      ["--link-task <post>", "append a link to another post (markdown only, repeatable)", false, null],
+      ["--dry-run", "print the request body instead of sending it", false, null],
+      ["--project <project>", "project code or id (for bare post numbers)", false, null],
+      ["--parent <post>", "set the parent post", false, null],
+      ["--editor", "edit the body in $EDITOR", false, null]
+     ],
+     "args": [
+      [
+       "post",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "replace",
+     "help": "Usage: dooray post replace [options] <post>\n\nreplace an exact piece of the body (keeps everything else)\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  --old <text>         text to find, exact incl. whitespace (\"-\" = stdin)\n  --old-file <path>    text to find, from a file\n  --new <text>         replacement (\"\" deletes the match; \"-\" = stdin)\n  --new-file <path>    replacement, from a file\n  --all                replace every match (default: exactly one must match)\n  --dry-run            show the changed lines only\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--project <project>", "project code or id (for bare post numbers)", false, null],
+      ["--old <text>", "text to find, exact incl. whitespace (\"-\" = stdin)", false, null],
+      ["--old-file <path>", "text to find, from a file", false, null],
+      ["--new <text>", "replacement (\"\" deletes the match; \"-\" = stdin)", false, null],
+      ["--new-file <path>", "replacement, from a file", false, null],
+      ["--all", "replace every match (default: exactly one must match)", false, null],
+      ["--dry-run", "show the changed lines only", false, null]
+     ],
+     "args": [
+      [
+       "post",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "done",
+     "help": "Usage: dooray post done [options] <post>\n\nmark done (all assignees)\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--project <project>", "project code or id (for bare post numbers)", false, null]
+     ],
+     "args": [
+      [
+       "post",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "reopen",
+     "help": "Usage: dooray post reopen [options] <post>\n\nmove back to the first 'registered' workflow\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--project <project>", "project code or id (for bare post numbers)", false, null]
+     ],
+     "args": [
+      [
+       "post",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "workflow",
+     "help": "Usage: dooray post workflow [options] <post> <workflow>\n\nset the workflow (name, class or id); --member changes only that assignee's\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  --member <who>       assignee whose workflow changes (me, name, id)\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--project <project>", "project code or id (for bare post numbers)", false, null],
+      ["--member <who>", "assignee whose workflow changes (me, name, id)", false, null]
+     ],
+     "args": [
+      [
+       "post",
+       true,
+       false
+      ],
+      [
+       "workflow",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "move",
+     "help": "Usage: dooray post move [options] <post>\n\nmove a post to another project (milestone and tags are dropped)\n\nOptions:\n  --project <project>     project code or id (for bare post numbers)\n  --to-project <project>  target project code or id\n  --no-sub-posts          leave child posts behind\n  -h, --help              display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--project <project>", "project code or id (for bare post numbers)", false, null],
+      ["--to-project <project>", "target project code or id", true, null],
+      ["--no-sub-posts", "leave child posts behind", false, null]
+     ],
+     "args": [
+      [
+       "post",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "parent",
+     "help": "Usage: dooray post parent [options] <post> <parentPost>\n\nmake <post> a child of <parentPost> (one level only)\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--project <project>", "project code or id (for bare post numbers)", false, null]
+     ],
+     "args": [
+      [
+       "post",
+       true,
+       false
+      ],
+      [
+       "parentPost",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "comment",
+     "help": "Usage: dooray post comment [options] [command]\n\npost comments\n\nOptions:\n  -h, --help                                display help for command\n\nCommands:\n  list [options] <post>                     list comments (oldest first)\n  latest [options] <post>                   the newest comments\n  get [options] <post> <commentId>          show a comment\n  add [options] <post>                      add a comment (optionally attaching files)\n  update|edit [options] <post> <commentId>  replace a comment's text (comments sent as email cannot be edited)\n  delete [options] <post> <commentId>       delete a comment\n  help [command]                            display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray post comment list [options] <post>\n\nlist comments (oldest first)\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  --desc               newest first\n  --since <time>       only comments created at/after this time\n  --author <name>      only comments whose author name contains this\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null],
+        ["--desc", "newest first", false, null],
+        ["--since <time>", "only comments created at/after this time", false, null],
+        ["--author <name>", "only comments whose author name contains this", false, null]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "latest",
+       "help": "Usage: dooray post comment latest [options] <post>\n\nthe newest comments\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -n, --count <n>      how many (default: \"1\")\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null],
+        ["-n, --count <n>", "how many", false, "1"]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray post comment get [options] <post> <commentId>\n\nshow a comment\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ],
+        [
+         "commentId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "add",
+       "help": "Usage: dooray post comment add [options] <post>\n\nadd a comment (optionally attaching files)\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  --body <text>        comment text (\"-\" = stdin)\n  --body-file <path>   comment text from a file\n  --html               body is HTML (default: markdown)\n  --file <path>        attach a local file (uploaded to the post, repeatable)\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null],
+        ["--body <text>", "comment text (\"-\" = stdin)", false, null],
+        ["--body-file <path>", "comment text from a file", false, null],
+        ["--html", "body is HTML (default: markdown)", false, null],
+        ["--file <path>", "attach a local file (uploaded to the post, repeatable)", false, null]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "update",
+       "help": "Usage: dooray post comment update|edit [options] <post> <commentId>\n\nreplace a comment's text (comments sent as email cannot be edited)\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  --body <text>        new text (\"-\" = stdin)\n  --body-file <path>   new text from a file\n  --html               body is HTML (default: keep the current format)\n  -h, --help           display help for command\n",
+       "aliases": [
+        "edit"
+       ],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null],
+        ["--body <text>", "new text (\"-\" = stdin)", false, null],
+        ["--body-file <path>", "new text from a file", false, null],
+        ["--html", "body is HTML (default: keep the current format)", false, null]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ],
+        [
+         "commentId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "delete",
+       "help": "Usage: dooray post comment delete [options] <post> <commentId>\n\ndelete a comment\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -y, --yes            do not ask for confirmation\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ],
+        [
+         "commentId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "file",
+     "help": "Usage: dooray post file [options] [command]\n\npost attachments\n\nOptions:\n  -h, --help                           display help for command\n\nCommands:\n  list [options] <post>\n  upload [options] <post> <localPath>\n  download [options] <post> <fileId>\n  download-all [options] <post>\n  delete [options] <post> <fileId>\n  help [command]                       display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray post file list [options] <post>\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "upload",
+       "help": "Usage: dooray post file upload [options] <post> <localPath>\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ],
+        [
+         "localPath",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "download",
+       "help": "Usage: dooray post file download [options] <post> <fileId>\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -O, --output <path>  destination (default: the attachment name in the current\n                       directory)\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null],
+        ["-O, --output <path>", "destination (default: the attachment name in the current directory)", false, null]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ],
+        [
+         "fileId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "download-all",
+       "help": "Usage: dooray post file download-all [options] <post>\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -O, --output <dir>   destination directory (default: \".\")\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null],
+        ["-O, --output <dir>", "destination directory", false, "."]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "delete",
+       "help": "Usage: dooray post file delete [options] <post> <fileId>\n\nOptions:\n  --project <project>  project code or id (for bare post numbers)\n  -y, --yes            do not ask for confirmation\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--project <project>", "project code or id (for bare post numbers)", false, null],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "post",
+         true,
+         false
+        ],
+        [
+         "fileId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wiki",
+   "help": "Usage: dooray wiki [options] [command]\n\nwikis and wiki pages\n\nOptions:\n  -h, --help             display help for command\n\nCommands:\n  list [options]         wikis you can access\n  tree [options] <wiki>  page tree from the home page\n  file                   wiki-level files (not attached to a page)\n  page                   wiki pages: a page is a URL, an id, or a /path with\n                         --wiki\n  help [command]         display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "list",
+     "help": "Usage: dooray wiki list [options]\n\nwikis you can access\n\nOptions:\n  --search <text>  name contains (case-insensitive)\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--search <text>", "name contains (case-insensitive)", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "tree",
+     "help": "Usage: dooray wiki tree [options] <wiki>\n\npage tree from the home page\n\nOptions:\n  --depth <n>  levels below home (default: \"3\")\n  -h, --help   display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--depth <n>", "levels below home", false, "3"]
+     ],
+     "args": [
+      [
+       "wiki",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "file",
+     "help": "Usage: dooray wiki file [options] [command]\n\nwiki-level files (not attached to a page)\n\nOptions:\n  -h, --help                                display help for command\n\nCommands:\n  upload <wiki> <localPath>                 upload; the attach id can be used with page create --attach\n  download [options] <wiki> <attachFileId>\n  help [command]                            display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "upload",
+       "help": "Usage: dooray wiki file upload [options] <wiki> <localPath>\n\nupload; the attach id can be used with page create --attach\n\nOptions:\n  -h, --help  display help for command\n",
+       "aliases": [],
+       "opts": [],
+       "args": [
+        [
+         "wiki",
+         true,
+         false
+        ],
+        [
+         "localPath",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "download",
+       "help": "Usage: dooray wiki file download [options] <wiki> <attachFileId>\n\nOptions:\n  -O, --output <path>  destination (default: the attach id)\n  -h, --help           display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["-O, --output <path>", "destination (default: the attach id)", false, null]
+       ],
+       "args": [
+        [
+         "wiki",
+         true,
+         false
+        ],
+        [
+         "attachFileId",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "page",
+     "help": "Usage: dooray wiki page [options] [command]\n\nwiki pages: a page is a URL, an id, or a /path with --wiki\n\nOptions:\n  -h, --help                  display help for command\n\nCommands:\n  list [options]              child pages (default: children of the home page)\n  get [options] <page>\n  create [options]\n  update [options] <page>     change the title and/or body (referrers are left\n                              alone)\n  replace [options] <page>    replace an exact piece of the body\n  move [options] <page>       move under another parent (optionally into another\n                              wiki)\n  delete [options] <page>     delete a page (its children move up to its parent)\n  referrers [options] <page>  show referrers, or replace them all with --set\n  links [options] <page>      shared links of a page (the API only lists them)\n  comment                     page comments\n  file                        page attachments and inline images\n  help [command]              display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray wiki page list [options]\n\nchild pages (default: children of the home page)\n\nOptions:\n  --wiki <wiki>    wiki id, project id or wiki name (needed for /paths)\n  --parent <page>  parent page (id or /path)\n  -h, --help       display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", true, null],
+        ["--parent <page>", "parent page (id or /path)", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "get",
+       "help": "Usage: dooray wiki page get [options] <page>\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  -h, --help     display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null]
+       ],
+       "args": [
+        [
+         "page",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "create",
+       "help": "Usage: dooray wiki page create [options]\n\nOptions:\n  --wiki <wiki>            wiki id, project id or wiki name (needed for /paths)\n  --subject <text>         page title\n  --title <text>           same as --subject\n  --body <markdown>        body (\"-\" = stdin)\n  --body-file <path>       body from a file\n  --parent <page>          parent page (default: home)\n  --referrer <who>         referrer member (repeatable)\n  --file <path>            attach a local file (repeatable)\n  --attach <attachFileId>  attach an already uploaded wiki file (repeatable)\n  -h, --help               display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", true, null],
+        ["--subject <text>", "page title", false, null],
+        ["--title <text>", "same as --subject", false, null],
+        ["--body <markdown>", "body (\"-\" = stdin)", false, null],
+        ["--body-file <path>", "body from a file", false, null],
+        ["--parent <page>", "parent page (default: home)", false, null],
+        ["--referrer <who>", "referrer member (repeatable)", false, null],
+        ["--file <path>", "attach a local file (repeatable)", false, null],
+        ["--attach <attachFileId>", "attach an already uploaded wiki file (repeatable)", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "update",
+       "help": "Usage: dooray wiki page update [options] <page>\n\nchange the title and/or body (referrers are left alone)\n\nOptions:\n  --wiki <wiki>       wiki id, project id or wiki name (needed for /paths)\n  --subject <text>    new title\n  --title <text>      same as --subject\n  --body <markdown>   new body (\"-\" = stdin)\n  --body-file <path>  new body from a file\n  --editor            edit the body in $EDITOR\n  -h, --help          display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+        ["--subject <text>", "new title", false, null],
+        ["--title <text>", "same as --subject", false, null],
+        ["--body <markdown>", "new body (\"-\" = stdin)", false, null],
+        ["--body-file <path>", "new body from a file", false, null],
+        ["--editor", "edit the body in $EDITOR", false, null]
+       ],
+       "args": [
+        [
+         "page",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "replace",
+       "help": "Usage: dooray wiki page replace [options] <page>\n\nreplace an exact piece of the body\n\nOptions:\n  --wiki <wiki>      wiki id, project id or wiki name (needed for /paths)\n  --old <text>       text to find (\"-\" = stdin)\n  --old-file <path>  text to find, from a file\n  --new <text>       replacement (\"\" deletes; \"-\" = stdin)\n  --new-file <path>  replacement, from a file\n  --all              replace every match\n  --dry-run          show the changed lines only\n  -h, --help         display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+        ["--old <text>", "text to find (\"-\" = stdin)", false, null],
+        ["--old-file <path>", "text to find, from a file", false, null],
+        ["--new <text>", "replacement (\"\" deletes; \"-\" = stdin)", false, null],
+        ["--new-file <path>", "replacement, from a file", false, null],
+        ["--all", "replace every match", false, null],
+        ["--dry-run", "show the changed lines only", false, null]
+       ],
+       "args": [
+        [
+         "page",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "move",
+       "help": "Usage: dooray wiki page move [options] <page>\n\nmove under another parent (optionally into another wiki)\n\nOptions:\n  --wiki <wiki>     wiki id, project id or wiki name (needed for /paths)\n  --parent <page>   new parent page (id, /path or URL)\n  --to-wiki <wiki>  target wiki (default: same wiki)\n  --before <page>   place right after this sibling page\n  --first           place first among siblings\n  --no-children     move only this page, not its children\n  -h, --help        display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+        ["--parent <page>", "new parent page (id, /path or URL)", false, null],
+        ["--to-wiki <wiki>", "target wiki (default: same wiki)", false, null],
+        ["--before <page>", "place right after this sibling page", false, null],
+        ["--first", "place first among siblings", false, null],
+        ["--no-children", "move only this page, not its children", false, null]
+       ],
+       "args": [
+        [
+         "page",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "delete",
+       "help": "Usage: dooray wiki page delete [options] <page>\n\ndelete a page (its children move up to its parent)\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  -y, --yes      do not ask for confirmation\n  -h, --help     display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "page",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "referrers",
+       "help": "Usage: dooray wiki page referrers [options] <page>\n\nshow referrers, or replace them all with --set\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  --set <who>    referrer member (repeatable); replaces the whole list\n  -y, --yes      do not ask before replacing\n  -h, --help     display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+        ["--set <who>", "referrer member (repeatable); replaces the whole list", false, null],
+        ["-y, --yes", "do not ask before replacing", false, null]
+       ],
+       "args": [
+        [
+         "page",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "links",
+       "help": "Usage: dooray wiki page links [options] <page>\n\nshared links of a page (the API only lists them)\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  --expired      show expired links\n  -h, --help     display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+        ["--expired", "show expired links", false, null]
+       ],
+       "args": [
+        [
+         "page",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "comment",
+       "help": "Usage: dooray wiki page comment [options] [command]\n\npage comments\n\nOptions:\n  -h, --help                                display help for command\n\nCommands:\n  list [options] <page>\n  get [options] <page> <commentId>\n  add [options] <page>\n  update|edit [options] <page> <commentId>\n  delete [options] <page> <commentId>\n  help [command]                            display help for command\n",
+       "aliases": [],
+       "opts": [],
+       "args": [],
+       "children": [
+        {
+         "name": "list",
+         "help": "Usage: dooray wiki page comment list [options] <page>\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  -h, --help     display help for command\n",
+         "aliases": [],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        },
+        {
+         "name": "get",
+         "help": "Usage: dooray wiki page comment get [options] <page> <commentId>\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  -h, --help     display help for command\n",
+         "aliases": [],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ],
+          [
+           "commentId",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        },
+        {
+         "name": "add",
+         "help": "Usage: dooray wiki page comment add [options] <page>\n\nOptions:\n  --wiki <wiki>       wiki id, project id or wiki name (needed for /paths)\n  --body <markdown>   comment (\"-\" = stdin)\n  --body-file <path>  comment from a file\n  -h, --help          display help for command\n",
+         "aliases": [],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+          ["--body <markdown>", "comment (\"-\" = stdin)", false, null],
+          ["--body-file <path>", "comment from a file", false, null]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        },
+        {
+         "name": "update",
+         "help": "Usage: dooray wiki page comment update|edit [options] <page> <commentId>\n\nOptions:\n  --wiki <wiki>       wiki id, project id or wiki name (needed for /paths)\n  --body <markdown>   new text (\"-\" = stdin)\n  --body-file <path>  new text from a file\n  -h, --help          display help for command\n",
+         "aliases": [
+          "edit"
+         ],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+          ["--body <markdown>", "new text (\"-\" = stdin)", false, null],
+          ["--body-file <path>", "new text from a file", false, null]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ],
+          [
+           "commentId",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        },
+        {
+         "name": "delete",
+         "help": "Usage: dooray wiki page comment delete [options] <page> <commentId>\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  -y, --yes      do not ask for confirmation\n  -h, --help     display help for command\n",
+         "aliases": [],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+          ["-y, --yes", "do not ask for confirmation", false, null]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ],
+          [
+           "commentId",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        }
+       ]
+      },
+      {
+       "name": "file",
+       "help": "Usage: dooray wiki page file [options] [command]\n\npage attachments and inline images\n\nOptions:\n  -h, --help                           display help for command\n\nCommands:\n  list [options] <page>\n  upload [options] <page> <localPath>\n  download [options] <page> <fileId>\n  download-all [options] <page>\n  delete [options] <page> <fileId>\n  help [command]                       display help for command\n",
+       "aliases": [],
+       "opts": [],
+       "args": [],
+       "children": [
+        {
+         "name": "list",
+         "help": "Usage: dooray wiki page file list [options] <page>\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  -h, --help     display help for command\n",
+         "aliases": [],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        },
+        {
+         "name": "upload",
+         "help": "Usage: dooray wiki page file upload [options] <page> <localPath>\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  --type <type>  general|inline_image (default: \"general\")\n  -h, --help     display help for command\n",
+         "aliases": [],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+          ["--type <type>", "general|inline_image", false, "general"]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ],
+          [
+           "localPath",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        },
+        {
+         "name": "download",
+         "help": "Usage: dooray wiki page file download [options] <page> <fileId>\n\nOptions:\n  --wiki <wiki>        wiki id, project id or wiki name (needed for /paths)\n  -O, --output <path>  destination (default: the file name)\n  -h, --help           display help for command\n",
+         "aliases": [],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+          ["-O, --output <path>", "destination (default: the file name)", false, null]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ],
+          [
+           "fileId",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        },
+        {
+         "name": "download-all",
+         "help": "Usage: dooray wiki page file download-all [options] <page>\n\nOptions:\n  --wiki <wiki>       wiki id, project id or wiki name (needed for /paths)\n  -O, --output <dir>  destination directory (default: \".\")\n  -h, --help          display help for command\n",
+         "aliases": [],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+          ["-O, --output <dir>", "destination directory", false, "."]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        },
+        {
+         "name": "delete",
+         "help": "Usage: dooray wiki page file delete [options] <page> <fileId>\n\nOptions:\n  --wiki <wiki>  wiki id, project id or wiki name (needed for /paths)\n  -y, --yes      do not ask for confirmation\n  -h, --help     display help for command\n",
+         "aliases": [],
+         "opts": [
+          ["--wiki <wiki>", "wiki id, project id or wiki name (needed for /paths)", false, null],
+          ["-y, --yes", "do not ask for confirmation", false, null]
+         ],
+         "args": [
+          [
+           "page",
+           true,
+           false
+          ],
+          [
+           "fileId",
+           true,
+           false
+          ]
+         ],
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "messenger",
+   "help": "Usage: dooray messenger [options] [command]\n\nDooray messenger: send, channels, message logs, threads\n\nOptions:\n  -h, --help                                display help for command\n\nCommands:\n  send [options] [text]                     send a message to a member (--to), a channel (--channel) or a configured webhook (--hook)\n  channel                                   channels\n  logs [options] <channel>                  messages, oldest first (undocumented API; pages back 1000 at a time; dates are filtered locally)\n  upload <channel> <localPath>              send a local file to a channel as a file message (undocumented API)\n  download [options] <channel> <fileId>     download a file message's file; <fileId> is the FILE column of `messenger logs` (undocumented API)\n  thread [options] <channel> [text]         start a thread: on a new message, or on an existing one with --log\n  reply [options] <channel> <logId> [text]  reply to a message\n  edit [options] <channel> <logId> [text]   edit one of your messages\n  delete [options] <channel> <logId>        delete one of your messages\n  help [command]                            display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "send",
+     "help": "Usage: dooray messenger send [options] [text]\n\nsend a message to a member (--to), a channel (--channel) or a configured webhook\n(--hook)\n\nOptions:\n  --to <who>           member: id, name, email or me\n  --channel <channel>  channel id or title\n  --hook <name>        webhook name from config.yaml hooks\n  --bot-name <name>    sender name for --hook (default: \"dooray-cli\")\n  --stdin              read the message from stdin\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--to <who>", "member: id, name, email or me", false, null],
+      ["--channel <channel>", "channel id or title", false, null],
+      ["--hook <name>", "webhook name from config.yaml hooks", false, null],
+      ["--bot-name <name>", "sender name for --hook", false, "dooray-cli"],
+      ["--stdin", "read the message from stdin", false, null]
+     ],
+     "args": [
+      [
+       "text",
+       false,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "channel",
+     "help": "Usage: dooray messenger channel [options] [command]\n\nchannels\n\nOptions:\n  -h, --help                 display help for command\n\nCommands:\n  list [options]             your channels, newest activity first\n                             (archived/hidden ones only with --all)\n  create [options]           create a private (or direct) channel\n  join [options] <channel>   add members (default: you) to a channel\n  leave [options] <channel>  remove members (default: you) from a channel\n  help [command]             display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": [
+      {
+       "name": "list",
+       "help": "Usage: dooray messenger channel list [options]\n\nyour channels, newest activity first (archived/hidden ones only with --all)\n\nOptions:\n  --type <type>            direct|private|me|bot\n  --search <text>          title contains\n  --all                    include archived and hidden channels\n  --name-budget <seconds>  seconds to spend looking up participant names not\n                           cached yet; 0 = cached only (default 30)\n  -h, --help               display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--type <type>", "direct|private|me|bot", false, null],
+        ["--search <text>", "title contains", false, null],
+        ["--all", "include archived and hidden channels", false, null],
+        ["--name-budget <seconds>", "seconds to spend looking up participant names not cached yet; 0 = cached only (default 30)", false, null]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "create",
+       "help": "Usage: dooray messenger channel create [options]\n\ncreate a private (or direct) channel\n\nOptions:\n  --title <title>  channel title\n  --type <type>    private|direct (default: \"private\")\n  --member <who>   member to add (repeatable; default: me)\n  --capacity <n>   maximum members (default: \"100\")\n  -h, --help       display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--title <title>", "channel title", true, null],
+        ["--type <type>", "private|direct", false, "private"],
+        ["--member <who>", "member to add (repeatable; default: me)", false, null],
+        ["--capacity <n>", "maximum members", false, "100"]
+       ],
+       "args": [],
+       "children": []
+      },
+      {
+       "name": "join",
+       "help": "Usage: dooray messenger channel join [options] <channel>\n\nadd members (default: you) to a channel\n\nOptions:\n  --member <who>  member (repeatable; default: me)\n  -h, --help      display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--member <who>", "member (repeatable; default: me)", false, null]
+       ],
+       "args": [
+        [
+         "channel",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      },
+      {
+       "name": "leave",
+       "help": "Usage: dooray messenger channel leave [options] <channel>\n\nremove members (default: you) from a channel\n\nOptions:\n  --member <who>  member (repeatable; default: me)\n  -y, --yes       do not ask for confirmation\n  -h, --help      display help for command\n",
+       "aliases": [],
+       "opts": [
+        ["--member <who>", "member (repeatable; default: me)", false, null],
+        ["-y, --yes", "do not ask for confirmation", false, null]
+       ],
+       "args": [
+        [
+         "channel",
+         true,
+         false
+        ]
+       ],
+       "children": []
+      }
+     ]
+    },
+    {
+     "name": "logs",
+     "help": "Usage: dooray messenger logs [options] <channel>\n\nmessages, oldest first (undocumented API; pages back 1000 at a time; dates are\nfiltered locally)\n\nOptions:\n  -n, --count <n>  how many of the newest (default 20; with --since/--until: all\n                   in the range)\n  --all            every message back to the first one\n  --since <time>   sent at/after this time (KST; date, \"YYYY-MM-DD HH:MM\" or\n                   ISO-8601)\n  --until <time>   sent at/before this time (a date includes that whole day)\n  --count-only     print counts instead of messages (alone: latest seq as an\n                   upper bound, one request)\n  -h, --help       display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["-n, --count <n>", "how many of the newest (default 20; with --since/--until: all in the range)", false, null],
+      ["--all", "every message back to the first one", false, null],
+      ["--since <time>", "sent at/after this time (KST; date, \"YYYY-MM-DD HH:MM\" or ISO-8601)", false, null],
+      ["--until <time>", "sent at/before this time (a date includes that whole day)", false, null],
+      ["--count-only", "print counts instead of messages (alone: latest seq as an upper bound, one request)", false, null]
+     ],
+     "args": [
+      [
+       "channel",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "upload",
+     "help": "Usage: dooray messenger upload [options] <channel> <localPath>\n\nsend a local file to a channel as a file message (undocumented API)\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "channel",
+       true,
+       false
+      ],
+      [
+       "localPath",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "download",
+     "help": "Usage: dooray messenger download [options] <channel> <fileId>\n\ndownload a file message's file; <fileId> is the FILE column of `messenger logs`\n(undocumented API)\n\nOptions:\n  -O, --output <path>  destination (default: the file's name in the current\n                       directory)\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["-O, --output <path>", "destination (default: the file's name in the current directory)", false, null]
+     ],
+     "args": [
+      [
+       "channel",
+       true,
+       false
+      ],
+      [
+       "fileId",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "thread",
+     "help": "Usage: dooray messenger thread [options] <channel> [text]\n\nstart a thread: on a new message, or on an existing one with --log\n\nOptions:\n  --log <logId>         message to start the thread on\n  --thread-text <text>  first message inside the new thread (new-message form\n                        only)\n  --stdin               read the text from stdin\n  -h, --help            display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--log <logId>", "message to start the thread on", false, null],
+      ["--thread-text <text>", "first message inside the new thread (new-message form only)", false, null],
+      ["--stdin", "read the text from stdin", false, null]
+     ],
+     "args": [
+      [
+       "channel",
+       true,
+       false
+      ],
+      [
+       "text",
+       false,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "reply",
+     "help": "Usage: dooray messenger reply [options] <channel> <logId> [text]\n\nreply to a message\n\nOptions:\n  --stdin     read the text from stdin\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--stdin", "read the text from stdin", false, null]
+     ],
+     "args": [
+      [
+       "channel",
+       true,
+       false
+      ],
+      [
+       "logId",
+       true,
+       false
+      ],
+      [
+       "text",
+       false,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "edit",
+     "help": "Usage: dooray messenger edit [options] <channel> <logId> [text]\n\nedit one of your messages\n\nOptions:\n  --stdin     read the text from stdin\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--stdin", "read the text from stdin", false, null]
+     ],
+     "args": [
+      [
+       "channel",
+       true,
+       false
+      ],
+      [
+       "logId",
+       true,
+       false
+      ],
+      [
+       "text",
+       false,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "delete",
+     "help": "Usage: dooray messenger delete [options] <channel> <logId>\n\ndelete one of your messages\n\nOptions:\n  -y, --yes   do not ask for confirmation\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["-y, --yes", "do not ask for confirmation", false, null]
+     ],
+     "args": [
+      [
+       "channel",
+       true,
+       false
+      ],
+      [
+       "logId",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "mail",
+   "help": "Usage: dooray mail [options] [command]\n\nDooray mail over IMAP/SMTP (imap.dooray.com / smtp.dooray.com by default)\n\nOptions:\n  -h, --help              display help for command\n\nCommands:\n  login [options]         store the mail account for this profile (password\n                          prompt or stdin), after checking IMAP login\n  logout [options]        remove the stored mail account (host settings are\n                          kept)\n  list [options]          newest mails in a folder\n  get [options] <mail>    show a mail: UID, Dooray mail id, or mail URL\n  send [options]          send a mail from the profile's account\n  reply [options] <mail>  reply to a mail (asks first)\n  help [command]          display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "login",
+     "help": "Usage: dooray mail login [options]\n\nstore the mail account for this profile (password prompt or stdin), after\nchecking IMAP login\n\nOptions:\n  --username <email>  mail account (default: prompt)\n  --imap-host <host>  IMAP host (default imap.dooray.com)\n  --imap-port <port>  IMAP port (default 993)\n  --smtp-host <host>  SMTP host (default smtp.dooray.com)\n  --smtp-port <port>  SMTP port (default 465)\n  --no-verify         save without trying to log in\n  -h, --help          display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--username <email>", "mail account (default: prompt)", false, null],
+      ["--imap-host <host>", "IMAP host (default imap.dooray.com)", false, null],
+      ["--imap-port <port>", "IMAP port (default 993)", false, null],
+      ["--smtp-host <host>", "SMTP host (default smtp.dooray.com)", false, null],
+      ["--smtp-port <port>", "SMTP port (default 465)", false, null],
+      ["--no-verify", "save without trying to log in", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "logout",
+     "help": "Usage: dooray mail logout [options]\n\nremove the stored mail account (host settings are kept)\n\nOptions:\n  -y, --yes   do not ask for confirmation\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["-y, --yes", "do not ask for confirmation", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "list",
+     "help": "Usage: dooray mail list [options]\n\nnewest mails in a folder\n\nOptions:\n  --unread           unread only\n  --search <text>    subject contains\n  --size <n>         how many (default: \"20\")\n  --folder <folder>  INBOX (default), sent, draft, archive, spam, trash, or a\n                     folder path (default: \"INBOX\")\n  -h, --help         display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--unread", "unread only", false, null],
+      ["--search <text>", "subject contains", false, null],
+      ["--size <n>", "how many", false, "20"],
+      ["--folder <folder>", "INBOX (default), sent, draft, archive, spam, trash, or a folder path", false, "INBOX"]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "get",
+     "help": "Usage: dooray mail get [options] <mail>\n\nshow a mail: UID, Dooray mail id, or mail URL\n\nOptions:\n  --folder <folder>  folder for UIDs/mail ids (default: \"INBOX\")\n  -h, --help         display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--folder <folder>", "folder for UIDs/mail ids", false, "INBOX"]
+     ],
+     "args": [
+      [
+       "mail",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "send",
+     "help": "Usage: dooray mail send [options]\n\nsend a mail from the profile's account\n\nOptions:\n  --to <address>      recipient (repeatable)\n  --cc <address>      cc (repeatable)\n  --bcc <address>     bcc (repeatable)\n  --subject <text>    subject\n  --body <text>       body (\"-\" = stdin)\n  --body-file <path>  body from a file\n  --html              the body is HTML\n  --attach <path>     attach a file (repeatable)\n  -h, --help          display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--to <address>", "recipient (repeatable)", false, null],
+      ["--cc <address>", "cc (repeatable)", false, null],
+      ["--bcc <address>", "bcc (repeatable)", false, null],
+      ["--subject <text>", "subject", false, null],
+      ["--body <text>", "body (\"-\" = stdin)", false, null],
+      ["--body-file <path>", "body from a file", false, null],
+      ["--html", "the body is HTML", false, null],
+      ["--attach <path>", "attach a file (repeatable)", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "reply",
+     "help": "Usage: dooray mail reply [options] <mail>\n\nreply to a mail (asks first)\n\nOptions:\n  --folder <folder>   folder for UIDs/mail ids (default: \"INBOX\")\n  --body <text>       reply text (\"-\" = stdin)\n  --body-file <path>  reply text from a file\n  --html              the body is HTML\n  --cc <address>      extra cc (repeatable)\n  --all               reply to all: original To/Cc (except you) go to Cc\n  -y, --yes           send without asking\n  -h, --help          display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--folder <folder>", "folder for UIDs/mail ids", false, "INBOX"],
+      ["--body <text>", "reply text (\"-\" = stdin)", false, null],
+      ["--body-file <path>", "reply text from a file", false, null],
+      ["--html", "the body is HTML", false, null],
+      ["--cc <address>", "extra cc (repeatable)", false, null],
+      ["--all", "reply to all: original To/Cc (except you) go to Cc", false, null],
+      ["-y, --yes", "send without asking", false, null]
+     ],
+     "args": [
+      [
+       "mail",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "stream",
+   "help": "Usage: dooray stream [options] [command]\n\nyour Dooray activity feed (last 2 weeks)\n\nOptions:\n  -h, --help      display help for command\n\nCommands:\n  list [options]  newest activity first\n  help [command]  display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "list",
+     "help": "Usage: dooray stream list [options]\n\nnewest activity first\n\nOptions:\n  --size <n>         items per page (max 200) (default: \"20\")\n  --unread           unread only\n  --before <cursor>  continue from a previous page's cursor\n  --all              follow the cursor until the feed is exhausted\n  -h, --help         display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--size <n>", "items per page (max 200)", false, "20"],
+      ["--unread", "unread only", false, null],
+      ["--before <cursor>", "continue from a previous page's cursor", false, null],
+      ["--all", "follow the cursor until the feed is exhausted", false, null]
+     ],
+     "args": [],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "contact",
+   "help": "Usage: dooray contact [options] [command]\n\nyour contacts (주소록)\n\nOptions:\n  -h, --help            display help for command\n\nCommands:\n  list\n  get <id>\n  search <keywords...>  search your contacts\n  help [command]        display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "list",
+     "help": "Usage: dooray contact list [options]\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "get",
+     "help": "Usage: dooray contact get [options] <id>\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "id",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "search",
+     "help": "Usage: dooray contact search [options] <keywords...>\n\nsearch your contacts\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "keywords",
+       true,
+       true
+      ]
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "incoming-hook",
+   "help": "Usage: dooray incoming-hook [options] [command]\n\nincoming webhooks (bots that post into projects)\n\nOptions:\n  -h, --help             display help for command\n\nCommands:\n  create [options]\n  get <id>\n  delete [options] <id>\n  help [command]         display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [],
+   "children": [
+    {
+     "name": "create",
+     "help": "Usage: dooray incoming-hook create [options]\n\nOptions:\n  --name <name>        bot name shown in Dooray\n  --service <type>     incoming|github|jenkins|trello|newrelic|jira|bitbucket|ifttt\n                       (default: \"incoming\")\n  --project <project>  project code or id (repeatable)\n  -h, --help           display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["--name <name>", "bot name shown in Dooray", true, null],
+      ["--service <type>", "incoming|github|jenkins|trello|newrelic|jira|bitbucket|ifttt", false, "incoming"],
+      ["--project <project>", "project code or id (repeatable)", false, null]
+     ],
+     "args": [],
+     "children": []
+    },
+    {
+     "name": "get",
+     "help": "Usage: dooray incoming-hook get [options] <id>\n\nOptions:\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [],
+     "args": [
+      [
+       "id",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    },
+    {
+     "name": "delete",
+     "help": "Usage: dooray incoming-hook delete [options] <id>\n\nOptions:\n  -y, --yes   do not ask for confirmation\n  -h, --help  display help for command\n",
+     "aliases": [],
+     "opts": [
+      ["-y, --yes", "do not ask for confirmation", false, null]
+     ],
+     "args": [
+      [
+       "id",
+       true,
+       false
+      ]
+     ],
+     "children": []
+    }
+   ]
+  },
+  {
+   "name": "completion",
+   "help": "Usage: dooray completion [options] <shell>\n\nprint a completion script: bash | zsh | fish\n\nOptions:\n  -h, --help  display help for command\n",
+   "aliases": [],
+   "opts": [],
+   "args": [
+    [
+     "shell",
+     true,
+     false
+    ]
+   ],
+   "children": []
+  },
+  {
+   "name": "__complete",
+   "help": "Usage: dooray __complete [words...]\n",
+   "aliases": [],
+   "opts": [],
+   "args": [
+    [
+     "words",
+     false,
+     true
+    ]
+   ],
+   "children": []
+  }
+ ]
+}

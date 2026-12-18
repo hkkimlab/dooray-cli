@@ -287,3 +287,26 @@ describe("drive pull/push", () => {
     expect(f.calls[2]!.body).toEqual({ destinationFileId: "trash" });
   });
 });
+
+describe("changes wire contract", () => {
+  const revision = "9007199254740994";
+  const body = JSON.stringify(ok([{revision, file:{id:FILE}, extra:{enabled:true}}])).replace('"'+revision+'"', revision);
+  it.each([
+    [[], "", JSON.stringify(ok([])), []],
+    [["--since",revision,"--file-id",DIR,"--size","2"], "?latestRevision="+revision+"&fileId="+DIR+"&size=2",body,[{revision,file:{id:FILE},extra:{enabled:true}}]],
+  ] as const)("one page %j",async (args, query, raw, expected)=>{
+    const f = fakeFetch([{method:"GET",path:`/drive/v2/drives/${D}/changes`,raw}]);
+    const r = await runCli(["drive","changes",...args,"-o","json"],{home:withDrive(),fetch:f});
+    expect(r.code).toBe(0);
+    expect(r.err).toBe("");
+    expect(JSON.parse(r.out)).toEqual(expected);
+    expect(f.calls.map(c=>c.url.search)).toEqual([query]);
+  });
+  it("preserves API errors",async()=>{
+    const f=fakeFetch([{path:`/drive/v2/drives/${D}/changes`,body:{header:{isSuccessful:false,resultCode:42,resultMessage:"bad+revision"}}}]);
+    const r=await runCli(["drive","changes","-o","json"],{home:withDrive(),fetch:f});
+    expect(r.code).toBe(5);
+    expect(r.err).toBe("error: bad revision\n");
+    expect(JSON.parse(r.out)).toEqual({error:{apiCode:42,message:"bad revision",code:5}});
+  });
+});

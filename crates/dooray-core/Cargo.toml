@@ -1,0 +1,23 @@
+[package]
+name = "dooray-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[features]
+default = ["services"]
+services = ["dep:futures-util", "dep:regex"]
+
+[dependencies]
+tokio.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+chrono.workspace = true
+tempfile.workspace = true
+reqwest = {version="0.12", default-features=false, features=["rustls-tls","json","stream","multipart"]}
+futures-util = { version="0.3", optional=true }
+regex = { version="1", optional=true }
+
+[dev-dependencies]
+wiremock="0.6"
+tokio={workspace=true,features=["test-util"]}

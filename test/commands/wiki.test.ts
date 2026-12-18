@@ -244,3 +244,11 @@ describe("wiki page files and wiki files", () => {
     expect(readFileSync(out, "utf8")).toBe("W");
   });
 });
+
+it("downloads one page attachment to a path with spaces", async () => {
+  const out = join(tempHome(), "a b.pdf");
+  const f = fakeFetch([pageById, { path: `${WP}/${PAGE}/files/f1`, raw: "pdf" }]);
+  const r = await runCli(["wiki", "page", "file", "download", PAGE, "f1", "-O", out], { home: home(), fetch: f });
+  expect(r.code).toBe(0);
+  expect(readFileSync(out, "utf8")).toBe("pdf");
+});

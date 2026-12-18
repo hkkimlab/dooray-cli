@@ -1,4 +1,6 @@
-import { mkdtempSync } from "node:fs";
+import { afterAll } from "vitest";
+import { record } from "./record.js";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -69,8 +71,16 @@ export function fakeFetch(routes: Route[]): FakeFetch {
   return Object.assign(fn, { calls }) as FakeFetch;
 }
 
+const homes = new Set<string>();
+afterAll(() => {
+  for (const dir of homes) rmSync(dir, { recursive: true, force: true });
+  homes.clear();
+});
+
 export function tempHome(): string {
-  return mkdtempSync(join(tmpdir(), "dooray-test-"));
+  const dir = mkdtempSync(join(tmpdir(), "dooray-test-"));
+  homes.add(dir);
+  return dir;
 }
 
 export interface RunResult {
@@ -94,6 +104,10 @@ export interface RunOpts {
 /** Runs the CLI in-process with an isolated HOME/XDG dirs. */
 export async function runCli(args: string[], opts: RunOpts = {}): Promise<RunResult> {
   const home = opts.home ?? tempHome();
+  if (process.env.DOORAY_TEST_BIN) {
+    const { runRust } = await import("./rust.js");
+    return record(args, await runRust(args, home, opts), opts.fetch);
+  }
   let out = "";
   let err = "";
   const stdin = Readable.from(opts.stdin === undefined ? [] : [opts.stdin]) as Io["stdin"];
@@ -119,7 +133,7 @@ export async function runCli(args: string[], opts: RunOpts = {}): Promise<RunRes
     now: opts.now,
   };
   const code = await run(["node", "dooray", ...args], io);
-  return { code, out, err };
+  return record(args, { code, out, err }, opts.fetch);
 }
 
 export const GOV_CONFIG = `default_profile: gov
