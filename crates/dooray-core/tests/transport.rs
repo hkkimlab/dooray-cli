@@ -160,3 +160,86 @@ async fn shared_bandwidth_and_no_blind_file_update_replay() {
             .any(|v| v.iter().all(|&b| b == 8))
     );
 }
+
+#[tokio::test]
+async fn resume_requires_exact_range_or_replaces_partial_on_full_reply() {
+    use std::sync::{Arc, Mutex};
+    for (status, range, body, expected) in [
+        (206, "bytes 3-5/6", "def", "abcdef"),
+        (200, "", "uvwxyz", "uvwxyz"),
+        (206, "bytes 1-3/6", "def", "abc"),
+        (206, "bytes 3-5/7", "def", "abc"),
+        (206, "bytes 3-5/6", "defg", "abc"),
+    ] {
+        let s = MockServer::start().await;
+        Mock::given(header("range", "bytes=3-"))
+            .respond_with(
+                R::new(status)
+                    .insert_header("content-range", range)
+                    .set_body_string(body),
+            )
+            .expect(1)
+            .mount(&s)
+            .await;
+        let f = tempfile::NamedTempFile::new().unwrap();
+        std::fs::write(f.path(), "abc").unwrap();
+        let seen = Arc::new(Mutex::new(0));
+        let notify = seen.clone();
+        let c = client(&s).with_transfer_progress(Arc::new(move |n| *notify.lock().unwrap() = n));
+        assert_eq!(
+            c.drive("42")
+                .resume("7", f.reopen().unwrap(), 6)
+                .await
+                .is_ok(),
+            expected.len() == 6
+        );
+        assert_eq!(std::fs::read(f.path()).unwrap(), expected.as_bytes());
+        if expected.len() == 6 {
+            assert_eq!(*seen.lock().unwrap(), 6);
+        }
+    }
+}
+
+#[tokio::test]
+async fn reports_upload_payload_not_multipart_overhead() {
+    use std::sync::{Arc, Mutex};
+    let s = MockServer::start().await;
+    Mock::given(method("POST"))
+        .respond_with(ok(json!({"id":"1"})))
+        .mount(&s)
+        .await;
+    let f = tempfile::NamedTempFile::new().unwrap();
+    std::fs::write(f.path(), vec![1; 90000]).unwrap();
+    let seen = Arc::new(Mutex::new(Vec::new()));
+    let notify = seen.clone();
+    client(&s)
+        .with_transfer_progress(Arc::new(move |n| notify.lock().unwrap().push(n)))
+        .drive("1")
+        .upload("2", f.path())
+        .await
+        .unwrap();
+    assert_eq!(seen.lock().unwrap().last(), Some(&90000));
+}
+
+#[tokio::test]
+async fn range_rejection_retries_without_range() {
+    let s = MockServer::start().await;
+    Mock::given(header("range", "bytes=3-"))
+        .respond_with(R::new(416))
+        .expect(1)
+        .mount(&s)
+        .await;
+    Mock::given(any())
+        .respond_with(R::new(200).set_body_string("uvwxyz"))
+        .expect(1)
+        .mount(&s)
+        .await;
+    let f = tempfile::NamedTempFile::new().unwrap();
+    std::fs::write(f.path(), "abc").unwrap();
+    client(&s)
+        .drive("1")
+        .resume("2", f.reopen().unwrap(), 6)
+        .await
+        .unwrap();
+    assert_eq!(std::fs::read(f.path()).unwrap(), b"uvwxyz");
+}

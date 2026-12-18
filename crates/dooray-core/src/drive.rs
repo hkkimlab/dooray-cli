@@ -46,6 +46,60 @@ impl Drive<'_> {
     fn path(&self, id: &str) -> String {
         format!("{}/{id}", self.base)
     }
+    /// Download into caller-owned staging storage. The caller must bind the
+    /// existing prefix to the same immutable revision and verify it after fetching.
+    pub async fn resume(&self, id: &str, mut file: std::fs::File, total: u64) -> Result<()> {
+        use crate::{Body, api, auth, general, missing, url};
+        use std::io::{Seek, SeekFrom};
+        let mut offset = file.metadata()?.len();
+        let target = url(
+            &self.client.cfg.base_url,
+            &self.path(id),
+            &json!({"media":"raw"}),
+        )?;
+        let mut r = self
+            .client
+            .exchange(
+                "GET",
+                target.clone(),
+                if offset > 0 && offset < total {
+                    Body::Range(offset)
+                } else {
+                    Body::Empty
+                },
+                true,
+            )
+            .await?;
+        if r.status().as_u16() == 416 && offset > 0 {
+            r = self
+                .client
+                .exchange("GET", target, Body::Empty, true)
+                .await?;
+            offset = 0;
+        }
+        match r.status().as_u16() {
+            206 if offset > 0
+                && offset < total
+                && r.headers()
+                    .get("content-range")
+                    .and_then(|v| v.to_str().ok())
+                    == Some(format!("bytes {offset}-{}/{total}", total - 1).as_str()) => {}
+            200 => offset = 0,
+            404 => return Err(missing("file not found")),
+            n @ (401 | 403) => return Err(auth(format!("download unauthorized ({n})"))),
+            n => return Err(api(n.into(), format!("invalid download response {n}"))),
+        }
+        if r.content_length().is_some_and(|len| len != total - offset)
+            || r.headers()
+                .get("content-encoding")
+                .is_some_and(|v| v != "identity")
+        {
+            return Err(general("invalid download size or encoding"));
+        }
+        file.set_len(offset)?;
+        file.seek(SeekFrom::Start(offset))?;
+        self.client.write_stream(r, file, offset, Some(total)).await
+    }
     pub async fn list(&self, parent: &str, limit: usize) -> Result<Vec<V>> {
         self.client
             .list(&self.base, json!({"parentId":parent}), limit)

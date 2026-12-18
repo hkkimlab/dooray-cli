@@ -103,6 +103,7 @@ pub struct Client {
     http: reqwest::Client,
     bucket: Arc<Mutex<Bucket>>,
     bandwidth: Option<Arc<Bandwidth>>,
+    progress: Option<Arc<dyn Fn(u64) + Send + Sync>>,
 }
 
 // One payload budget across all file transfers, independent of API rate limits.
@@ -120,22 +121,34 @@ impl Bandwidth {
         };
         tokio::time::sleep_until(deadline).await;
     }
-
-    async fn part(self: &Arc<Self>, path: &Path) -> Result<reqwest::multipart::Part> {
+}
+impl Client {
+    /// Reports the absolute payload offset. Use a separate clone per transfer.
+    pub fn with_transfer_progress(mut self, callback: Arc<dyn Fn(u64) + Send + Sync>) -> Self {
+        self.progress = Some(callback);
+        self
+    }
+    async fn part(&self, path: &Path) -> Result<reqwest::multipart::Part> {
         use tokio::io::AsyncReadExt;
         let file = tokio::fs::File::open(path).await?;
         let size = file.metadata().await?.len();
         let stream = futures_util::stream::try_unfold(
-            (file, self.clone()),
-            |(mut file, limit)| async move {
+            (file, self.clone(), 0u64),
+            |(mut file, client, offset)| async move {
                 let mut buf = vec![0u8; 65536];
                 let n = file.read(&mut buf).await?;
                 if n == 0 {
                     return Ok::<_, std::io::Error>(None);
                 }
                 buf.truncate(n);
-                limit.wait(n).await;
-                Ok(Some((buf, (file, limit))))
+                if let Some(limit) = &client.bandwidth {
+                    limit.wait(n).await;
+                }
+                let offset = offset + n as u64;
+                if let Some(f) = &client.progress {
+                    f(offset);
+                }
+                Ok(Some((buf, (file, client, offset))))
             },
         );
         let part =
@@ -207,6 +220,7 @@ fn precision(v: &mut V) {
 #[derive(Clone, Copy)]
 enum Body<'a> {
     Empty,
+    Range(u64),
     Json(&'a V),
     Upload(&'a Path, &'a str, Option<&'a str>),
 }
@@ -251,6 +265,7 @@ impl Client {
             cfg: Arc::new(cfg),
             http,
             bandwidth: None,
+            progress: None,
             bucket: Arc::new(Mutex::new(Bucket {
                 capacity: 20.,
                 rate: 5.,
@@ -318,15 +333,19 @@ impl Client {
                 }
                 req = match body {
                     Body::Empty => req,
+                    Body::Range(offset) => req
+                        .header("Range", format!("bytes={offset}-"))
+                        .header("Accept-Encoding", "identity"),
                     Body::Json(v) => req.json(v),
                     Body::Upload(p, key, kind) => {
                         let mut form = reqwest::multipart::Form::new();
                         if let Some(t) = kind {
                             form = form.text("type", t.to_owned())
                         }
-                        let form = match &self.bandwidth {
-                            Some(limit) => form.part(key.to_owned(), limit.part(p).await?),
-                            None => form.file(key.to_owned(), p).await?,
+                        let form = if self.bandwidth.is_some() || self.progress.is_some() {
+                            form.part(key.to_owned(), self.part(p).await?)
+                        } else {
+                            form.file(key.to_owned(), p).await?
                         };
                         req.multipart(form)
                     }
@@ -370,7 +389,9 @@ impl Client {
                                 .map_err(|_| general("invalid redirect"))?;
                             if !matches!(st, 307 | 308) {
                                 method = "GET";
-                                body = Body::Empty
+                                if !matches!(body, Body::Range(_)) {
+                                    body = Body::Empty;
+                                }
                             }
                             break;
                         } else if st < 500 || !idempotent || attempt == 2 {
@@ -566,8 +587,7 @@ impl Client {
             .await?;
         self.save_stream(r, dest).await
     }
-    async fn save_stream(&self, mut r: Response, dest: &Path) -> Result<()> {
-        use tokio::io::AsyncWriteExt;
+    async fn save_stream(&self, r: Response, dest: &Path) -> Result<()> {
         match r.status().as_u16() {
             200..=299 => (),
             404 => return Err(missing("file not found")),
@@ -580,7 +600,24 @@ impl Client {
             .unwrap_or(Path::new("."));
         tokio::fs::create_dir_all(dir).await?;
         let (file, tmp) = tempfile::NamedTempFile::new_in(dir)?.into_parts();
+
+        self.write_stream(r, file, 0, None).await?;
+        tmp.persist(dest).map_err(|e| e.error)?;
+        Ok(())
+    }
+    async fn write_stream(
+        &self,
+        mut r: Response,
+        file: std::fs::File,
+        mut offset: u64,
+        total: Option<u64>,
+    ) -> Result<()> {
+        use tokio::io::AsyncWriteExt;
         let mut output = tokio::fs::File::from_std(file);
+        if let Some(f) = &self.progress {
+            f(offset);
+        }
+
         while let Some(chunk) = r
             .chunk()
             .await
@@ -589,11 +626,22 @@ impl Client {
             if let Some(limit) = &self.bandwidth {
                 limit.wait(chunk.len()).await;
             }
-            output.write_all(&chunk).await?
+            offset = offset
+                .checked_add(chunk.len() as u64)
+                .ok_or_else(|| general("invalid size"))?;
+            if total.is_some_and(|t| offset > t) {
+                return Err(general("oversized response"));
+            }
+            output.write_all(&chunk).await?;
+            if let Some(f) = &self.progress {
+                f(offset);
+            }
         }
         output.flush().await?;
-        drop(output);
-        tmp.persist(dest).map_err(|e| e.error)?;
+        if total.is_some_and(|t| t != offset) {
+            return Err(api(0, "network: incomplete download"));
+        }
+
         Ok(())
     }
 }
